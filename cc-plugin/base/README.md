@@ -106,11 +106,11 @@ Inside you will find:
 | `one-shot` | Plan and implement a small task in one session with a lightweight yolo plan |
 | `spike` | Run a time-boxed spike that answers one question and ends with a report |
 | `review` | Structured critique of research, plan, and brainstorm documents |
-| `continue-handoff` | Continue work from a saved handoff file |
+| `handoff` | Write one self-contained prompt per topic for a new session |
 | `learning` | Capture, search, and promote institutional learnings across projects |
 | `comms` | Re-express the last reply or current topic so it lands: simpler, visual, joint, or precise STE rewrite |
-| `tackle-gh-comments` | One sweep over a PR's review threads and findings: verify, fix, reply, resolve, push |
-| `babysit-pr` | Keep a PR moving until it is clean on its head commit |
+| `babysit-pr` | Keep a PR moving until it is clean on its head commit (`--once` for one review sweep, `--merge` to merge) |
+| `land` | Alias for `babysit-pr --merge`: merge (or join the merge queue), then clean up the worktree and branch |
 
 #### Skills
 
@@ -128,8 +128,8 @@ Inside you will find:
 | `learning` | Compounding knowledge via tiered backends (local/qmd/agent-fs) |
 | `engineering-standards` | The senior-engineer simplicity bar — named tests (deletion, two-adapters, …), smell table, `runbooks/` convention, Pushback protocol |
 | `code-reviewing` | Two-axis diff review (Standards vs Spec) via fresh parallel sub-agents, reported separately |
-| `tackle-gh-comments` | Work through every PR review thread and finding outside threads: verify, fix, reply, resolve, push |
-| `babysit-pr` | Round loop on a PR: fix CI, handle findings, rebase, re-trigger discovered reviewers, wait in the background, stop when clean on head |
+| `babysit-pr` | Round loop on a PR: open it if needed, fix CI, run the review sweep (`review-sweep.md`), rebase, re-trigger discovered reviewers, wait in the background, stop when clean on head. With `--merge`, merge and clean up |
+| `handoff` | One self-contained prompt per topic for a new session. Long state goes to `thoughts/<user>/handoffs/` |
 | `feedback` | Radically Candid feedback, based on Kim Scott's framework |
 | `ask-user` | Shared conventions for `AskUserQuestion` prompts across the other skills |
 | `comms` | Four re-expression modes: Simpler (casual re-explain), Visual (diagram / code-shape sketch / HTML), Joint, Precise (ASD-STE100 rewrite) |
@@ -138,7 +138,7 @@ Inside you will find:
 
 The plugin also registers a few lifecycle hooks (see [`hooks/`](./hooks) and the `hooks` block in [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json)):
 
-- **Context-window pressure notes** (`context_warn.py` on `UserPromptSubmit`). This is the enforcement arm of "Problem 2" above. At 50% and 75% of the window, the hook gives Claude a silent note. Claude does not interrupt the current step. At the next boundary (a commit, an open PR, or a new unrelated topic), Claude counts the unrelated topics in the session. With 2 or more topics, Claude lists them and gives one prompt per topic for a new session. With 1 topic, Claude adds one usage line and continues. At 80%, Claude asks you one question at the next boundary: move to a new session, continue, or continue and do not ask again. The hook never blocks a stop.
+- **Context-window pressure notes** (`context_warn.py` on `UserPromptSubmit`). This is the enforcement arm of "Problem 2" above. At 50% and 75% of the window, the hook gives Claude a silent note. Claude does not interrupt the current step. At the next boundary (a commit, an open PR, or a new unrelated topic), Claude counts the unrelated topics in the session. With 2 or more topics, Claude lists them and gives one prompt per topic for a new session (`desplega:handoff`). With 1 topic, Claude adds one usage line and continues. At 80%, Claude asks you one question at the next boundary: move to a new session, continue, or continue and do not ask again. The hook never blocks a stop.
 - **`thoughts/` validation** (`validate-thoughts.py` on `Write|Edit`) — keeps thoughts-directory writes well-formed.
 - **Plan checkbox tracking** (`plan_checkbox_*.py`) — keeps plan progress in sync during `implement`.
 

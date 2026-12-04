@@ -224,8 +224,8 @@ def note_msg(used: int, total: int) -> str:
         f"Context: {u}/{t} ({pct}%). Do not tell {USER} about this in the middle "
         f"of a step. Wait for the next boundary.\n{BOUNDARY}"
         "At the boundary, count the unrelated topics in this session.\n"
-        "- If there are 2 or more topics, list each topic on one line. For each "
-        "topic, give one self-contained prompt for a new session.\n"
+        "- If there are 2 or more topics, use the desplega:handoff skill. It "
+        "gives one self-contained prompt for each topic.\n"
         "- If there is 1 topic, add one line with the context usage to your "
         "message. Then continue the work."
     )
@@ -237,8 +237,8 @@ def ask_msg(used: int, total: int, flag_path: pathlib.Path) -> str:
         f"Context: {u}/{t} ({pct}%). Automatic compaction is near. Wait for the "
         f"next boundary.\n{BOUNDARY}"
         "At the boundary, use AskUserQuestion one time. Give these 3 options:\n"
-        "1. Move the work to a new session now (split the topics or write a "
-        "handoff).\n"
+        "1. Move the work to a new session now (use the desplega:handoff "
+        "skill).\n"
         "2. Continue.\n"
         "3. Continue and do not ask again.\n"
         f'If {USER} selects option 3, write {{"level":"ask","yolo":true}} to {flag_path}.'

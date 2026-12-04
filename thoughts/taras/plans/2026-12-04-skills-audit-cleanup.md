@@ -328,17 +328,17 @@ Rules: spike code does not merge into a feature branch (implement again, or copy
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] Files exist: `test -f cc-plugin/base/skills/handoff/SKILL.md && test -f cc-plugin/base/commands/handoff.md && test -f cc-plugin/base/commands/land.md && test -f cc-plugin/base/skills/babysit-pr/review-sweep.md && test -f cc-plugin/base/skills/babysit-pr/scripts/gh-pr-comments.ts`
-- [ ] Old pieces are gone: `test ! -e cc-plugin/base/agents/context-handoff.md && test ! -e cc-plugin/base/commands/continue-handoff.md && test ! -e cc-plugin/base/skills/tackle-gh-comments && test ! -e cc-plugin/base/commands/tackle-gh-comments.md`
-- [ ] No reference left: `! grep -rnE "tackle-gh-comments|continue-handoff|context-handoff|hand-offs/" cc-plugin/base`
-- [ ] babysit-pr tests pass: `bun test cc-plugin/base/skills/babysit-pr/scripts/`
-- [ ] Script resolves its imports: `bun build cc-plugin/base/skills/babysit-pr/scripts/pr-state.ts --target=bun --outfile /tmp/skills-plan-prstate.js && rm /tmp/skills-plan-prstate.js`
-- [ ] Hook accepts a handoff path: `echo '{"tool_name":"Write","tool_input":{"file_path":"/x/thoughts/taras/handoffs/2026-12-04-demo.md","content":"---\ndate: 2026-12-04\n---\n# x"}}' | python3 cc-plugin/base/hooks/validate-thoughts.py; test $? -eq 0`
-- [ ] Hook tests pass: `python3 -m unittest discover -s cc-plugin/base/hooks -p 'test_*.py'`
+- [x] Files exist: `test -f cc-plugin/base/skills/handoff/SKILL.md && test -f cc-plugin/base/commands/handoff.md && test -f cc-plugin/base/commands/land.md && test -f cc-plugin/base/skills/babysit-pr/review-sweep.md && test -f cc-plugin/base/skills/babysit-pr/scripts/gh-pr-comments.ts`
+- [x] Old pieces are gone: `test ! -e cc-plugin/base/agents/context-handoff.md && test ! -e cc-plugin/base/commands/continue-handoff.md && test ! -e cc-plugin/base/skills/tackle-gh-comments && test ! -e cc-plugin/base/commands/tackle-gh-comments.md`
+- [x] No reference left: `! grep -rnE "tackle-gh-comments|continue-handoff|context-handoff|hand-offs/" cc-plugin/base`
+- [x] babysit-pr tests pass: `bun test cc-plugin/base/skills/babysit-pr/scripts/`
+- [x] Script resolves its imports: `bun build cc-plugin/base/skills/babysit-pr/scripts/pr-state.ts --target=bun --outfile /tmp/skills-plan-prstate.js && rm /tmp/skills-plan-prstate.js`
+- [x] Hook accepts a handoff path: `echo '{"tool_name":"Write","tool_input":{"file_path":"/x/thoughts/taras/handoffs/2026-12-04-demo.md","content":"---\ndate: 2026-12-04\n---\n# x"}}' | python3 cc-plugin/base/hooks/validate-thoughts.py; test $? -eq 0`
+- [x] Hook tests pass: `python3 -m unittest discover -s cc-plugin/base/hooks -p 'test_*.py'`
 
 #### Automated QA:
-- [ ] `claude --plugin-dir cc-plugin/base -p "We fixed the login bug on branch fix/login (PR #12, tests green) and we also started to talk about a new pricing page. /desplega:handoff"` returns two fenced prompts, one per topic, each with a goal and a next step.
-- [ ] On a real open PR of this repo (the PR of this phase), run `/desplega:babysit-pr --once` and check that it reads the review threads through the moved script with no import error.
+- [x] `claude --plugin-dir cc-plugin/base -p "We fixed the login bug on branch fix/login (PR #12, tests green) and we also started to talk about a new pricing page. /desplega:handoff"` returns two fenced prompts, one per topic, each with a goal and a next step.
+- [x] On a real open PR of this repo (the PR of this phase), run `/desplega:babysit-pr --once` and check that it reads the review threads through the moved script with no import error.
 
 #### Manual Verification:
 - [ ] Taras runs `/desplega:land` on PR 4 and confirms: merge queue or merge, then main is current and the worktree is gone.

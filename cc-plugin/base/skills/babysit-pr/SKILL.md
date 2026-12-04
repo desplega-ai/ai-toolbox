@@ -1,11 +1,11 @@
 ---
 name: babysit-pr
-description: Keep a GitHub PR moving until it is clean on its head commit. Each round fixes CI failures, handles review findings, rebases when needed, re-triggers the reviewers, and then waits in the background for the next event. Use when the user says "babysit the PR", "watch the PR until it's approved", "keep going until approved", "monitor the PR", or invokes /babysit-pr. Merges only when the user asks for it.
+description: Keep a GitHub PR moving until it is clean on its head commit. Each round fixes CI failures, handles review findings, rebases when needed, re-triggers the reviewers, and then waits in the background for the next event. Opens the PR when the branch has none. Use when the user says "babysit the PR", "watch the PR until it's approved", "keep going until approved", "monitor the PR", "tackle the PR comments", "address the review", "resolve the review threads", "land the PR", or invokes /babysit-pr or /land. Merges only when the user asks for it.
 ---
 
 # Babysit a PR
 
-This skill is a loop around `desplega:tackle-gh-comments`. Each round does these steps:
+This skill is a loop around the review sweep in `review-sweep.md` (in this skill folder). Each round does these steps:
 
 1. Read the PR state.
 2. Fix what is wrong.
@@ -35,7 +35,7 @@ not end the round. After the answer, continue the round.
 
 ```bash
 STATE="${CLAUDE_PLUGIN_ROOT}/skills/babysit-pr/scripts/pr-state.ts"
-COMMENTS="${CLAUDE_PLUGIN_ROOT}/skills/tackle-gh-comments/scripts/gh-pr-comments.ts"
+COMMENTS="${CLAUDE_PLUGIN_ROOT}/skills/babysit-pr/scripts/gh-pr-comments.ts"
 
 bun $STATE snapshot                               # one compact JSON object for the round
 bun $STATE wait --since <head-oid> --round 2/6    # blocks, prints one JSON line on the next event
@@ -43,6 +43,8 @@ bun $STATE rerequest --reviewer <login>           # formal re-request (--dry-run
 bun $COMMENTS list                                # full text of threads and findings on head
 bun $COMMENTS list --all                          # also older findings and resolved threads
 ```
+
+`review-sweep.md` lists the other `$COMMENTS` commands: reply, resolve, and verify.
 
 The scripts infer the repo and the PR from the current checkout. `--repo owner/name` and
 `--pr N` override them.
@@ -60,16 +62,26 @@ calls:
 1. **Find the PR.** Use the argument. Without an argument, use the PR of the current branch
    (`gh pr view --json number,url,headRefName`). Work in the PR's checkout. If the current branch
    (`git branch --show-current`) is not `headRefName`, stop and ask.
+   If the current branch has no PR, open one. If the current branch is the default branch, stop
+   and ask.
+   1. Push the branch (`git push -u origin HEAD`).
+   2. Read the PR template of the repo (`.github/pull_request_template.md`, or a file in
+      `.github/PULL_REQUEST_TEMPLATE/`). Use all its headings, and follow the instructions in it.
+   3. Run `gh pr create --base <default branch> --title "<title>" --body-file <file>`.
 2. **Read the goal.** Read the PR body and this conversation. The goal is the scope fence for
    every round.
 3. **Set the round limit.** Use `--max-rounds N`. The default is 6.
 4. **Note `--merge`.** Without it, never merge.
+5. **Note `--once`.** With it, run one round with no `wait`: snapshot, fix, run the review sweep,
+   push one time, and re-trigger the reviewers. Then write the final report. Never merge with
+   `--once`.
 
 ## One round
 
 1. **Snapshot.** Run `snapshot` and read the output.
-2. **Done check.** If the PR meets the definition of done, write the final report. If
-   `state` is `MERGED` or `CLOSED`, write the final report.
+2. **Done check.** If the PR meets the definition of done, go to Merge with `--merge`. Without
+   `--merge`, write the final report. If `state` is `MERGED`, go to After the merge. If `state`
+   is `CLOSED`, write the final report.
 3. **Rebase** if `gates.upToDate` is false.
    1. Run `git fetch origin <base.ref>`.
    2. Record the old head (`git rev-parse HEAD`) and the old fork point
@@ -86,7 +98,7 @@ calls:
    `gh run rerun <run-id> --failed` one time. If the same check fails again, treat the failure
    as real.
 5. **Findings.** If `threads.unresolved` is above 0 or `findings` is not empty, follow
-   `desplega:tackle-gh-comments`: verify, fix, reply, and resolve. Do not push yet.
+   `review-sweep.md`: verify, fix, reply, and resolve. Do not push yet.
    - Keep the PR at the size of its goal. Fix real bugs in the intended case. Decline other
      findings with a written reason, and list them as follow-ups. Examples: tests that the goal
      does not need, guards for rare edge cases, extra integration or compatibility, small
@@ -114,7 +126,8 @@ When `wait` exits, read its `event`:
 
 | Event | Next step |
 |-------|-----------|
-| `merged`, `closed` | Write the final report. |
+| `merged` | Go to After the merge. |
+| `closed` | Write the final report. |
 | `head-moved` | Pull the new head. Start the next round. |
 | `check-failed`, `checks-done`, `review-activity`, `merge-state` | Start the next round. |
 | `timeout` | Start the next round. After two `timeout` events in a row, stop and ask. |
@@ -172,6 +185,38 @@ All of these conditions are true on `head.oid`:
   `latest.onHead` is true and its latest activity has no new finding. Read the body of that
   activity. Machine-readable markers in bot comments are hints, not rules.
 
+## Merge
+
+Only with `--merge`, and only when the PR meets the definition of done.
+
+1. Run `git fetch` and a new `snapshot`. Continue only when that snapshot meets the definition
+   of done on the same `head.oid`.
+2. Run `gh pr merge <N> --repo <owner/name> --match-head-commit <head.oid> --<method>`. Use the
+   merge method of the repo. If you cannot find the method, ask. If the base branch uses a merge
+   queue, do not give a method.
+3. Read the result. `gh pr merge` does not always merge at once:
+   - If the base branch uses a merge queue, the command adds the PR to the queue.
+   - If the required checks are not done, the command turns on auto-merge.
+4. "In the merge queue" and "auto-merge on" are waiting states. They are not done. Start `wait`.
+   Check the queue with `gh api graphql -f query='query{repository(owner:"<owner>",name:"<name>"){pullRequest(number:<N>){state isInMergeQueue autoMergeRequest{enabledAt}}}}'`.
+   If the queue removes the PR, start the next round.
+
+## After the merge
+
+Do these steps when `state` is `MERGED` and the run has `--merge`. Without `--merge`, write
+the steps in the final report as next steps for the user.
+
+1. Find the main worktree: the first `worktree` line of `git worktree list --porcelain`. Run
+   the next steps from there.
+2. If the PR branch is checked out in the main worktree, run `git switch <default branch>`.
+3. Run `git pull --ff-only` on the default branch.
+4. Remove the PR worktree (`git worktree remove <path>`). Do not force. If the worktree has
+   uncommitted changes, keep it and report them. If the harness made the worktree (for example,
+   the session started in it), keep it and say so in the report.
+5. Delete the local PR branch with `git branch -D <branch>`, only when its tip is the merged
+   `head.oid`. Else keep it and report it.
+6. Stop the dev servers and background watchers that this session started.
+
 ## Waiting
 
 - **Claude Code:** run `wait` with Bash `run_in_background: true`. Then end the turn with one
@@ -214,11 +259,8 @@ the final report and start it with the question. Leave the PR open and unmerged.
 
 Always obey these rules:
 
-- Never merge without `--merge`. With `--merge`, merge only when the PR is done. Use the merge
-  method of the repo. If you cannot find the method, ask.
-- Right before a merge, run `git fetch` and a new `snapshot`. Merge only when that snapshot
-  meets the definition of done on the same `head.oid`.
-- Never use `--admin` or another bypass of branch protection.
+- Never merge without `--merge`. With `--merge`, follow the Merge section.
+- Never use `--admin` or another bypass of branch protection or of the merge queue.
 - Never close a PR without asking.
 - Post no filler comments. If nothing changed, post nothing on the PR.
 - Send a `PushNotification` each time you stop and ask, and each time you write the final
@@ -230,4 +272,7 @@ Always obey these rules:
 - Per round: what you fixed, with commit shas.
 - Declined findings, each with its reason. Mark the ones that are follow-ups.
 - Waived checks, each with its reason.
-- Status: "ready to merge", "merged", or "stopped" with the reason or the question.
+- Status: "ready to merge", "in the merge queue", "merged", or "stopped" with the reason or
+  the question.
+- After a merge: the state of the main worktree, the PR worktree, the local branch, and the dev
+  servers.

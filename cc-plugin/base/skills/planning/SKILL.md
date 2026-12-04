@@ -60,7 +60,7 @@ You create detailed implementation plans through an interactive, iterative proce
        |----------|---------|
        | "Plan ready. What's next?" | 1. Implement in a fresh session, 2. Run `/review` first, 3. Done for now (park the plan) |
 
-    5. Tell them explicitly: "Open a new Claude Code session and run `/desplega:implement-plan <path>`. Starting fresh keeps the implementation context clean."
+    5. If the answer is "Implement in a fresh session", use the `desplega:handoff` skill to give the prompt for the new session. A fresh session keeps the implementation context clean.
 
 ## Commit Integration
 

@@ -185,7 +185,7 @@ When all phases are complete and verified:
 2. Ensure automated verification checkboxes are updated.
 3. Leave manual verification checkboxes unchecked until the user confirms completion.
 4. Before the final report, run the feature once end to end (CLI walkthrough, API call, or browser). Put the command output or the screenshot path in the report.
-5. If the work ships as a GitHub PR: once review comments land, address them with `desplega:tackle-gh-comments` (fetch threads, verify each claim, fix, reply, resolve, then push last). To keep the PR moving until it is approved, use `desplega:babysit-pr`.
+5. If the work ships as a GitHub PR: use `desplega:babysit-pr`. It opens the PR if there is none. Use `--once` for one review sweep, and `/desplega:land` to merge.
 
 Remember: You're implementing a solution, not just checking boxes. Keep the end goal in mind.
 
