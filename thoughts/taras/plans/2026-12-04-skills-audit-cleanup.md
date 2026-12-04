@@ -450,6 +450,9 @@ Run these after PR 4 merges, on Taras's machine.
   - Two pending files in `~/.claude/hand-offs/` lose their reader (`/continue-handoff`). Read them by hand or delete them.
   - `@desplega.ai/wts` stays on npm with no source in this repo. `npm deprecate` is a manual step for Taras.
   - Local `main` had 12 untracked `.DS_Store` files at the start. Not touched.
+  - 2026-12-04, after Phase 5: Taras asked for one PR (#50) instead of four (#47, #48, #49 closed).
+  - 2026-12-04, after Phase 5: a Gemini 4 Neon review (rubrics from `cursor/plugins` and `skills.sh`, top pick `writing-for-agents`) led to a leanness pass in #50. Same behavior, less text.
+  - 2026-12-04, after Phase 5: a probe showed that a plugin skill with no same-name command works as `/desplega:<skill> <args>` and through the Skill tool. A same-name command hides the skill. So the commands `spike`, `handoff`, `babysit-pr`, `one-shot`, `comms`, and `learning` are deleted. The Phase 3 and 4 checks `test -f commands/spike.md` and `test -f commands/handoff.md` no longer apply.
 - **References**:
   - Research: `thoughts/taras/research/2026-12-04-skills-usage-audit.md`
   - Learning: `thoughts/taras/learnings/2026-04-28-planning-skill-overhaul.md`

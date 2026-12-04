@@ -1,6 +1,6 @@
 # Agentic Coding 101 with Claude Code
 
-> A Claude Code plugin markteplace to help you start applying effective agentic coding patterns in your projects.
+> A Claude Code plugin marketplace to help you start applying effective agentic coding patterns in your projects.
 
 ## Motivation
 
@@ -16,7 +16,7 @@ The set of plugins offered here aim to help reducing the effect of a bad prompt,
 
 On the other hand, leaving CC running for long periods of times yield to high context usage, unwanted compactifications and overall needle in a haystack situations. For that, the process mentioned above in which we break down the development in smaller steps helps a lot to control that.
 
-Also, as a general rule, _emprical research_ has shown that having context usage above 40% tends to yield bad results by default (see DEX videos below for more details).
+In practice, results get worse as the context fills up (see the DEX videos below). The context hook of this plugin gives notes at 50% and 75% of the window, and asks one question at 80%.
 
 Here's an [article that I wrote regarding context engineering](https://www.tarasyarema.com/blog/agent-context-engineering).
 
@@ -24,7 +24,7 @@ Here's an [article that I wrote regarding context engineering](https://www.taras
 
 Finally, some of the keys of the proposed agentic coding patterns described in these plugins are to forcefully insert human in the loop at key points of the development process. 
 
-This is important, as some of the patterns described here go "against" one-shotting your solutions, but rather do an iterative "gradien descent" approach to get to the desired solution.
+This is important, as some of the patterns described here go "against" one-shotting your solutions, but rather do an iterative "gradient descent" approach to get to the desired solution.
 
 ## How does it work?
 
@@ -65,7 +65,7 @@ Tag scheme: `cc-desplega-<semver>`. Current pinnable tags:
 
 Current version on `main` is `3.3.0`.
 
-**v3.3.0**: New `handoff` skill and `/handoff` command: one prompt per topic for a new session. They replace the old handoff agent and its continue command. `babysit-pr` holds the review sweep (the separate PR-comments skill and command are removed), has `--once`, opens a PR when there is none, and cleans up after the merge. New `/land` command (`babysit-pr --merge`). `delegate-work` routes to Codex `gpt-6.2-sol`, `gpt-6.2-astra`, and Fable 5.2, and uses a harness delegation tool when one exists. `create-plan` and `research` do not ask for the autonomy mode (default Critical). `planning` and `implementing` do not ask about commits (plan frontmatter `commit:`, default `per-phase`). file-review opens by default only in Verbose. `one-shot` warns and continues past its scope. A command with the same name as a skill now reads the skill file directly.
+**v3.3.0**: New `handoff` skill: one prompt per topic for a new session. It replaces the old handoff agent and its continue command. `babysit-pr` now holds the review sweep and has `--once`. The separate PR-comments skill and command are removed. `babysit-pr` also opens a missing PR and cleans up after the merge. New `/land` command (`babysit-pr --merge`). `delegate-work` routes to Codex `gpt-6.2-sol`, `gpt-6.2-astra`, and Fable 5.2, and uses a harness delegation tool when one exists. `create-plan` and `research` do not ask for the autonomy mode (default Critical). `planning` and `implementing` do not ask about commits (plan frontmatter `commit:`, default `per-phase`). file-review opens by default only in Verbose. `one-shot` warns and continues past its scope. The commands `spike`, `handoff`, `babysit-pr`, `one-shot`, `comms`, and `learning` are removed: their skills run directly as `/desplega:<skill>`. `/land` invokes the `babysit-pr` skill with `--merge`. The command files, hooks, and PR skills are shorter. `spike` copies the Keep files to `spikes/assets/` only when it removes the spike worktree.
 
 **v3.2.0**: New `spike` skill and `/spike` command. A spike answers one question in an isolated worktree, writes a report to `thoughts/<user>/spikes/`, and ends with promote, iterate, or drop. Brainstorming, research, and planning offer a spike as a next step.
 
@@ -92,45 +92,43 @@ Current version on `main` is `3.3.0`.
 
 Inside you will find:
 
-- [commands](./commands) - Entrypoint commands, the important part
+- [commands](./commands) - Entrypoint commands for the workflow stages
 - [agents](./agents) - Sub-agents to be used by the commands
 - [skills](./skills)
 - [hooks](./hooks) - Lifecycle hooks (context-window pressure warnings, `thoughts/` validation, plan-checkbox tracking)
 
 #### Commands
 
+A command is an entry point with its own flags. Each command invokes one skill.
+
 | Command | Description |
 |---------|-------------|
-| `research` | Document codebase as-is with thoughts directory |
-| `create-plan` | Create detailed implementation plans through research and iteration |
-| `implement-plan` | Execute approved plans phase by phase |
-| `brainstorm` | Interactive Socratic Q&A exploration of ideas |
-| `one-shot` | Plan and implement a small task in one session with a lightweight yolo plan |
-| `spike` | Run a time-boxed spike that answers one question and ends with a report |
-| `review` | Structured critique of research, plan, and brainstorm documents |
-| `handoff` | Write one self-contained prompt per topic for a new session |
-| `learning` | Capture, search, and promote institutional learnings across projects |
-| `comms` | Re-express the last reply or current topic so it lands: simpler, visual, joint, or precise STE rewrite |
-| `babysit-pr` | Keep a PR moving until it is clean on its head commit (`--once` for one review sweep, `--merge` to merge) |
-| `land` | Alias for `babysit-pr --merge`: merge (or join the merge queue), then clean up the worktree and branch |
+| `research` | Document codebase as-is with thoughts directory (`researching` skill) |
+| `create-plan` | Create detailed implementation plans through research and iteration (`planning` skill) |
+| `implement-plan` | Execute approved plans phase by phase (`implementing` skill) |
+| `brainstorm` | Interactive Socratic Q&A exploration of ideas (`brainstorming` skill) |
+| `review` | Structured critique of research, plan, and brainstorm documents (`reviewing` skill) |
+| `land` | `babysit-pr --merge`: merge (or join the merge queue), then clean up the worktree and branch |
 
 #### Skills
+
+Invoke a skill as `/desplega:<skill> [arguments]`, for example `/desplega:spike can X read Y?` or `/desplega:babysit-pr 1044 --once`. Claude also invokes a skill when the request matches its description.
 
 | Skill | Description |
 |-------|-------------|
 | `researching` | Comprehensive codebase research with parallel sub-agents |
 | `planning` | Interactive plan creation with research and iteration |
 | `implementing` | Phase-by-phase plan execution with verification |
-| `delegate-work` | Executor routing policy — picks the model (Claude tier or Codex variant) for every delegated task, with worktree/exec mechanics via `codex-exec.sh` |
+| `delegate-work` | Executor routing policy: picks the model (Claude tier or Codex variant) for every delegated task, with worktree/exec mechanics via `codex-exec.sh` |
 | `brainstorming` | Socratic Q&A exploration producing pre-PRD documents |
 | `one-shot` | Small-scope plan+implement in one session, tracked in a `plans-yolo/` file. Past ~3 phases or one subsystem it warns in one line and continues |
 | `spike` | Time-boxed experiment in an isolated worktree: a `spikes/` report with a verdict, then promote, iterate, or drop |
 | `reviewing` | Structured critique with severity categorization |
 | `phase-running` | Atomic phase execution as background sub-agent |
 | `learning` | Compounding knowledge via tiered backends (local/qmd/agent-fs) |
-| `engineering-standards` | The senior-engineer simplicity bar — named tests (deletion, two-adapters, …), smell table, `runbooks/` convention, Pushback protocol |
+| `engineering-standards` | The senior-engineer simplicity bar: named tests (deletion, two-adapters, …), smell table, `runbooks/` convention, Pushback protocol |
 | `code-reviewing` | Two-axis diff review (Standards vs Spec) via fresh parallel sub-agents, reported separately |
-| `babysit-pr` | Round loop on a PR: open it if needed, fix CI, run the review sweep (`review-sweep.md`), rebase, re-trigger discovered reviewers, wait in the background, stop when clean on head. With `--merge`, merge and clean up |
+| `babysit-pr` | Round loop on a PR: open it if needed, fix CI, run the review sweep (`review-sweep.md`), rebase, re-trigger discovered reviewers, wait in the background, stop when clean on head. `--once` runs one round. `--merge` merges and cleans up |
 | `handoff` | One self-contained prompt per topic for a new session. Long state goes to `thoughts/<user>/handoffs/` |
 | `feedback` | Radically Candid feedback, based on Kim Scott's framework |
 | `ask-user` | Shared conventions for `AskUserQuestion` prompts across the other skills |
@@ -151,10 +149,10 @@ Inside you will find:
 The plugin also registers a few lifecycle hooks (see [`hooks/`](./hooks) and the `hooks` block in [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json)):
 
 - **Context-window pressure notes** (`context_warn.py` on `UserPromptSubmit`). This is the enforcement arm of "Problem 2" above. At 50% and 75% of the window, the hook gives Claude a silent note. Claude does not interrupt the current step. At the next boundary (a commit, an open PR, or a new unrelated topic), Claude counts the unrelated topics in the session. With 2 or more topics, Claude lists them and gives one prompt per topic for a new session (`desplega:handoff`). With 1 topic, Claude adds one usage line and continues. At 80%, Claude asks you one question at the next boundary: move to a new session, continue, or continue and do not ask again. The hook never blocks a stop.
-- **`thoughts/` validation** (`validate-thoughts.py` on `Write|Edit`) — keeps thoughts-directory writes well-formed.
-- **Plan checkbox tracking** (`plan_checkbox_*.py`) — keeps plan progress in sync during `implement`.
+- **`thoughts/` validation** (`validate-thoughts.py` on `Write|Edit`): keeps thoughts-directory writes well-formed.
+- **Plan checkbox tracking** (`plan_checkbox_*.py`): keeps plan progress in sync during `implement`.
 
-**Window detection.** The warnings scale to the model's real context window. Large-window models (Opus 4.6+, Sonnet 4.x, every 5.x family including Haiku 5.5) are treated as **1M**; Haiku 4.x, Opus 4.5 and older, and non-Claude models as **200k**. Claude Code strips the `[1m]` variant from everything it writes to disk, so detection layers model family + env signals + observed peak usage (>200k proves a 1M window) — see comments in [`hooks/context_state.py`](./hooks/context_state.py).
+**Window detection.** The warnings scale to the model's real context window. Large-window models (Opus 4.6+, Sonnet 4.x, every 5.x family including Haiku 5.5) are treated as **1M**. Haiku 4.x, Opus 4.5 and older, and non-Claude models as **200k**. Claude Code strips the `[1m]` variant from everything it writes to disk, so detection layers model family + env signals + observed peak usage (>200k proves a 1M window). See the comments in [`hooks/context_state.py`](./hooks/context_state.py).
 
 **Thresholds.** One rule applies to every window size. Each level fires **once per upward crossing** (throttled per session).
 
@@ -209,10 +207,10 @@ flowchart LR
     classDef aux fill:#eef2f7,stroke:#6b7280,color:#111;
 ```
 
-**Context control (the dotted "clear context" arrows):** after each major stage (`brainstorm`, `research`, `plan`, `implement`), start a **new Claude Code session** before the next one. The `thoughts/` file produced by each stage is the handoff — that's why every stage writes to disk. Empirically, context above ~40% yields noticeably worse results (see "Problem 2" above), so clearing between stages is a load-bearing part of the workflow, not an optimization.
+**Context control (the dotted "clear context" arrows):** after each major stage (`brainstorm`, `research`, `plan`, `implement`), start a **new Claude Code session** before the next one. The `thoughts/` file of each stage is the handoff, so every stage writes to disk. Results get worse as the context fills up (see "Problem 2" above). Clearing between stages is a load-bearing part of the workflow, not an optimization. Use `/desplega:handoff` to get one prompt per topic for the new session.
 
 **Variants and helpers:**
-- `one-shot` collapses the plan, implement, and review steps into one session for small tasks (about 3 phases or fewer, one subsystem). It tracks the work in a small `plans-yolo/` file. When the scope grows, it stops and hands off to `create-plan`.
+- `one-shot` collapses the plan, implement, and review steps into one session for small tasks (about 3 phases or fewer, one subsystem). It tracks the work in a small `plans-yolo/` file. When the scope grows past that, it writes a one-line warning and continues. It hands off to `create-plan` only when you ask for a plan.
 - `spike` answers one question with the least work, in an isolated worktree. It writes a `spikes/` report with a verdict. Then it promotes the result to `create-plan` or `one-shot`, runs one more round, or drops it.
 - `implement-plan` runs each phase in a `phase-running` sub-agent and ends with one end-to-end evidence run.
 - `babysit-pr` takes the PR from `implement-plan` or `one-shot` and keeps it moving until it is clean on its head commit.

@@ -20,6 +20,10 @@ The goal is always the same: **solve the problem with the least code and the lea
 
 **Deleting code is the best outcome.** A change that solves the problem by removing code beats one that adds it. Always check whether the problem is an existing abstraction that should die, before building a new one on top (see Sediment, below).
 
+## The UI check
+
+When a change touches a UI, open it in a browser before you report it done. Take a screenshot and look at it. Check that text is readable, nothing overflows, items align, and empty states exist. Put the screenshot path in the report.
+
 ## Smell baseline (Fowler, condensed)
 
 When writing or reviewing, scan for these; each names the fix:

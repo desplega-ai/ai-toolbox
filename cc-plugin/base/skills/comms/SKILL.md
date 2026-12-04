@@ -1,6 +1,7 @@
 ---
 name: comms
 description: "Re-express something so it lands — re-explain your last reply in plain casual language, show the current topic visually (diagram, code-shape sketch, HTML artifact), do both at once, or rewrite artifact text into unambiguous ASD-STE100 English. Use when the user runs /desplega:comms, types /bro, says 'say it simpler', 'bro what', 'I don't follow', 'show me', 'draw this', 'visualize', 'disambiguate this', or 'STE100 rewrite'. Not for creative or marketing copy."
+argument-hint: "[simpler|visual|joint|precise] [text or topic]"
 ---
 
 # /comms — make it land

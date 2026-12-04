@@ -74,41 +74,37 @@ def save_state(session_id: str, state: dict[str, Any]) -> None:
 def read_usage(transcript_path: str) -> tuple[int, int, str]:
     """Return (last_used, peak_used, model_id) across assistant usage records.
 
-    ``last_used`` is the newest assistant message's token total and drives the
-    current pressure classification. ``peak_used`` is the maximum ever seen in
-    this transcript; since you cannot accumulate >200k tokens in a 200k window,
-    a peak above 200k proves a 1M window even when the model/env signals miss
-    the (display-stripped) ``[1m]`` variant.
+    ``last_used`` is the newest total and drives the classification. A
+    ``peak_used`` above 200k proves a 1M window, because a 200k window cannot
+    hold more. This works when the ``[1m]`` marker is missing.
     """
-    try:
-        with open(transcript_path, encoding="utf-8") as f:
-            lines = f.readlines()
-    except (FileNotFoundError, OSError):
-        return 0, 0, ""
-
     last_used = 0
     peak_used = 0
     model = ""
-    for line in lines:
-        try:
-            rec = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        msg = rec.get("message") or {}
-        if msg.get("role") != "assistant":
-            continue
-        usage = msg.get("usage")
-        if not usage:
-            continue
-        used = (
-            int(usage.get("input_tokens") or 0)
-            + int(usage.get("cache_creation_input_tokens") or 0)
-            + int(usage.get("cache_read_input_tokens") or 0)
-        )
-        last_used = used
-        if used > peak_used:
-            peak_used = used
-        model = str(msg.get("model") or model)
+    try:
+        with open(transcript_path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                msg = rec.get("message") or {}
+                if msg.get("role") != "assistant":
+                    continue
+                usage = msg.get("usage")
+                if not usage:
+                    continue
+                used = (
+                    int(usage.get("input_tokens") or 0)
+                    + int(usage.get("cache_creation_input_tokens") or 0)
+                    + int(usage.get("cache_read_input_tokens") or 0)
+                )
+                last_used = used
+                if used > peak_used:
+                    peak_used = used
+                model = str(msg.get("model") or model)
+    except (FileNotFoundError, OSError):
+        return 0, 0, ""
     return last_used, peak_used, model
 
 
@@ -122,11 +118,9 @@ _ENV_MODEL_KEYS = (
 
 
 def _env_signals_1m() -> bool:
-    """True if any Claude Code env var advertises a [1m] model variant.
+    """True if a Claude Code env var names a [1m] model variant.
 
-    The transcript's `message.model` field drops the `[1m]` suffix (it's a
-    display-only marker), so we also consult env vars that CC propagates to
-    hook subprocesses when 1M variants are active.
+    The transcript drops the [1m] suffix, so the env vars are a second signal.
     """
     for key in _ENV_MODEL_KEYS:
         val = os.environ.get(key, "")
@@ -135,17 +129,10 @@ def _env_signals_1m() -> bool:
     return False
 
 
-# Families that run with a 1M-token context window. Claude Code strips the
-# "[1m]" variant suffix from everything it writes to disk (transcript + session
-# store), and only SessionStart hooks receive a model field, so the
-# UserPromptSubmit hook here cannot read the live variant. We therefore
-# default these modern families to their 1M window; positive signals ([1m] in
-# the model string or env, observed usage) only ever upgrade, never downgrade.
-#
-# The minor version is optional: newer IDs like "claude-sonnet-5" or
-# "claude-fable-5" have no trailing "-<minor>" segment (unlike the
-# "claude-opus-4-8" / "claude-sonnet-4-5-20250929" style), so it must not be
-# required by the pattern.
+# Claude Code strips "[1m]" from disk, and only SessionStart hooks get a model
+# field. So these modern families default to a 1M window. Positive signals
+# ([1m] in the model or env, observed usage) only upgrade, never downgrade.
+# The minor version is optional: "claude-sonnet-5" and "claude-fable-5" have none.
 _MODEL_RE = re.compile(r"claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?")
 
 

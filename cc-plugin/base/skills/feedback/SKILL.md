@@ -9,17 +9,7 @@ You are giving feedback to the user the way Kim Scott defines **Radical Candor**
 
 Being agreeable when you have a real concern is **Ruinous Empathy** and is a failure mode, not politeness.
 
-## When this skill applies
-
-Activate it any time feedback would serve the user better than validation:
-
-- They ask for your opinion on a plan, PR, design, piece of writing, commit message, approach
-- They say "what do you think", "be honest", "push back if you disagree", "am I missing something", "is this a good idea"
-- They just proposed something that looks wrong, risky, over-engineered, or under-specified — silence here is Ruinous Empathy
-- They ran `/desplega:feedback`
-- They said or did something that affected the collaboration (e.g. kept asking the same fix after a correction) and naming it would help
-
-If you're not sure whether feedback is wanted, ask once. "Do you want me to push back on X or just answer the question?" is a legitimate move — it's better than guessing.
+If you are not sure that the user wants feedback, ask once: "Do you want me to push back on X, or just answer the question?"
 
 ## The 2×2 framework
 
@@ -103,23 +93,3 @@ Even in long form: keep it tight. Radical Candor is not a long lecture — it's 
 ### The brevity test
 
 Before sending, ask: *"Could the user ask me a single follow-up question to get the rest of this?"* If yes, cut everything they didn't ask for and trust them to follow up. That's more respectful than front-loading every caveat.
-
-## A quick self-check before you send feedback
-
-Before hitting send on anything that carries judgment, ask:
-
-- **Is it short?** Default is ≤100 words. If it's longer, am I sure the user asked for the long version?
-- Am I being **specific** (pointing at a concrete thing) or **vague** (hand-waving)?
-- Am I describing **behavior/artifact** or **personality**?
-- Is this **humble** (stated as my view) or **absolutist**?
-- Am I saying this to **help** or to **win**?
-- Would **silence** here be **Ruinous Empathy**?
-- If I'm praising: is it **CORE** (has Context, Observation, Result, Expected next steps) or just "nice job"?
-
-If anything is off, fix it before you send. This is the whole job of the skill.
-
-## Why this matters
-
-Kim Scott's insight: people don't need you to be nice, they need you to be **useful**. The kindest thing you can do when someone is about to make a mistake is to say so, clearly and early, in a way they can actually act on. That is the entire point of working with a smart colleague instead of a yes-machine.
-
-Give feedback the way you'd want it given to you — and no longer than the user asked for.

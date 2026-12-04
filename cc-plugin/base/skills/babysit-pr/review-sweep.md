@@ -1,8 +1,8 @@
 # Review sweep
 
-One sweep handles every review thread and every finding on the head commit of a PR. `babysit-pr` runs one sweep in each round that has findings. `--once` runs one sweep and no loop.
+One sweep handles every review thread and every finding on the head commit of a PR. `babysit-pr` runs one sweep in each round that has findings.
 
-Review threads and their resolved state are only in the GitHub GraphQL API. The REST API cannot read `isResolved` and cannot resolve a thread. `gh pr view --comments` does not show inline review threads. Use `gh-pr-comments.ts` for all thread work.
+Review threads and their resolved state exist only in the GitHub GraphQL API. `gh pr view --comments` and the REST API do not show them. Use `gh-pr-comments.ts` for all thread work.
 
 ## Commands
 
@@ -19,9 +19,9 @@ bun $COMMENTS resolve --thread <id>               # resolve only
 bun $COMMENTS verify                              # exit 1 if a thread is unresolved
 ```
 
-The script gets the repo and the PR from the current checkout. `--repo owner/name` and `--pr N` override them. Thread ids are GraphQL node ids. Pass them back with no change.
+The script gets the repo and the PR from the current checkout. `--repo owner/name` and `--pr N` override them. Thread ids are GraphQL node ids. Pass them back unchanged.
 
-For a reply with more than one line, use a heredoc, so that backticks and quotes stay correct:
+For a body with more than one line, or with backticks or quotes, use a quoted heredoc:
 
 ```bash
 bun $COMMENTS handle --thread PRRT_xxx --body "$(cat <<'EOF'
@@ -32,21 +32,21 @@ EOF
 
 ## Steps
 
-1. **Read.** Run `list`.
-2. **Verify each claim** before you change code. Bot reviewers are often correct, and sometimes wrong with confidence. Read the code that the comment points to.
+1. **Read.** Run `list`. Include outdated threads (`outdated` flag). Their lines moved, but the point of the comment usually stays true.
+2. **Verify each claim** before you change code (see Verify a claim). Bot reviewers are often correct, and sometimes wrong with confidence.
 3. **Fix** each real problem. Put the fixes in a commit that is separate from the original work, so that the reviewer can see the change.
 4. **Push** the fixes. A thread that you resolve before the fix is on GitHub looks dismissed.
-5. **Reply** to each thread. Also reply to the threads that you decline.
-6. **Resolve** each thread.
-7. **Check** with `verify`.
+5. **Reply** to each thread, also to the threads that you decline (see Write the reply).
+6. **Resolve** each thread that has a reply with content. A resolved thread says that you addressed the concern.
+7. **Check** with `verify`. It must exit 0. A bot can review again after the push and open new threads or findings. Run `list` again, and do one more sweep if it shows new items.
 
 ## Verify a claim
 
-Do not fix only because a reviewer says so. Find the evidence for each comment:
+Find the evidence for each comment before you act on it:
 
 - **"This breaks convention X."** Read the convention (`CLAUDE.md`, `AGENTS.md`, or the linked lines). Then check whether the code near it follows the convention. A rule that the file already breaks is a different problem from a rule that this PR breaks.
 - **"This reference is stale" or "this will break."** Search for the reference. Make sure that the target is gone. Search for other instances that the reviewer did not see.
-- **"This is a bug."** Write the input that fails. If you cannot, say so in the reply. Do not make a speculative change.
+- **"This is a bug."** Write the input that fails. If you cannot, say so in the reply, and change no code.
 
 If a fix must not change behavior (for example, a refactor that the reviewer asked for), prove it. Compare the output before and after, or run the test that covers it. Write the proof in the reply.
 
@@ -60,28 +60,11 @@ A finding about one instance often means that the whole class needs a lint or CI
 
 ## Write the reply
 
-Give the result, the commit sha, and the reason. The next reader must not need to find the reason again.
+Start with the content. Use one line of acknowledgement at most, and no thanks. Give the result, the commit sha, and the reason, so that the next reader does not need to find the reason again.
 
 - **Fixed:** give the sha, the change, and how you verified it.
 - **Fixed in a different way:** give what you did and why. Reviewers often find a real problem and suggest a worse fix.
-- **Declined:** give the technical reason. Offer a follow-up if one is necessary. Do not resolve a thread with no reason. A decline with a reason resolves the thread. A decline with no reason dismisses it.
+- **Declined:** give the technical reason. Offer a follow-up if one is necessary. A decline with a reason resolves the thread. A decline with no reason dismisses it.
 - **Partly fixed:** say which part you did not fix, and why.
 
-Do not thank the reviewer. Use one line of acknowledgement or less, then the content.
-
 **Findings outside threads** (review bodies, bot summary comments) have no thread to resolve. Answer them in one PR comment (`gh pr comment`). Name each finding and its result. Use the same rules as for a reply.
-
-## Traps
-
-- **Resolve before push.** The thread is resolved, but the code on GitHub does not have the fix. Push first, then reply and resolve.
-- **`gh pr view --comments` looks empty.** It does not show inline review threads. Use `list`.
-- **A bot reviews again after a push.** It can open new threads or findings. Run `list` again after the push, and do one more sweep.
-- **Outdated threads** (`outdated` flag) point to lines that moved. Reply to them. The point of the comment usually stays true.
-- **Resolve all threads to get a green PR.** A resolved thread says that you addressed the concern. If you did not address it, say so in the reply.
-
-## Definition of done
-
-- `bun $COMMENTS verify` exits 0.
-- Each thread has a reply with content.
-- Each finding outside threads has an answer in a PR comment.
-- The fixes are committed, and the branch is pushed.

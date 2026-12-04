@@ -1,11 +1,12 @@
 ---
 name: spike
-description: A time-boxed experiment that answers one question with the least work. It runs in an isolated worktree, writes a short report, and ends with a choice to promote, iterate, or drop. Use when the user says "spike", "bg spike", "little spike", "quick prototype", "PoC", "experiment", "try it quickly", or "do a few variants", or invokes /spike.
+description: A time-boxed experiment that answers one question with the least work, in an isolated worktree, and ends with a report and a promote, iterate, or drop choice. Use when the user asks for a spike, a quick prototype, a PoC, an experiment, or a few variants, or invokes /spike.
+argument-hint: "[question or idea]"
 ---
 
 # Spike
 
-A spike answers one question with the least work. Spike code is not production code. The output is a report and a decision.
+A spike answers one question with the least work. Spike code is not production code. The output is a report file and a decision.
 
 ## Step 1: Frame
 
@@ -29,24 +30,24 @@ git fetch origin
 git worktree add -b spike/<slug> ../<repo>-spike-<slug> origin/main
 ```
 
-If `origin/main` does not exist (for example, the repo has no `origin` remote), use the branch that is checked out in the main tree as the base. If the branch or the path exists already, add a number to the slug (`<slug>-2`). Do not reuse or force them.
+If `origin/main` does not exist (for example, the repo has no `origin` remote), use the branch that is checked out in the main tree as the base. If the branch or the path exists already, add a number to the slug (`<slug>-2`). Never reuse or force an existing branch or path.
 
-If the harness has a worktree tool or a delegation tool, use it. Run each option in a background sub-agent. Run the options in parallel. Pick the executor for each option with `desplega:delegate-work`.
+If the harness has a worktree tool or a delegation tool, use it. Run each option in a background sub-agent, in parallel. Pick the executor for each option with `desplega:delegate-work`.
 
 ## Step 3: Run
 
-Do the least work that answers the question. Do not write tests. Do not polish.
+Do the least work that answers the question. Skip tests and polish.
 
 - `ui-variants`: make N static HTML files. Each file must open from disk with no server and no build.
-- `infra`: record each resource at the time that you create it: name, provider, region, cost.
+- `infra`: record each resource when you create it: name, provider, region, cost.
 
 Stop when the result meets the stop rule. If the spike reaches the cap, stop and tell the user at once.
 
 ## Step 4: Report
 
-The report file is a required output of this skill. It is not optional documentation. Write it for every spike: also for a short spike, also when the user picks Drop, and also when no `thoughts/` folder exists yet. A chat summary does not replace the file.
+Write the report file for every spike: also a short one, also one that ends in Drop, and also when no `thoughts/` folder exists yet. A chat summary does not replace the file.
 
-Write the report in the main tree, not in a spike worktree: `thoughts/<username|shared>/spikes/YYYY-MM-DD-<slug>.md`. Use the name of the user when you know it. Else use `shared`.
+Write it in the main tree, not in a spike worktree: `thoughts/<username|shared>/spikes/YYYY-MM-DD-<slug>.md`. Use the name of the user when you know it. Else use `shared`.
 
 ```markdown
 ---
@@ -79,24 +80,21 @@ Then give a short summary in chat, with the paths to open.
 
 ## Step 5: End
 
-Write the report before this step. Ask one `AskUserQuestion`. If the request already gives the choice, do not ask. If the user said not to ask, use Drop.
+Ask one `AskUserQuestion`. If the request already gives the choice, do not ask. If the user said not to ask, use Drop.
+
+Never merge spike code into a feature branch. Before any push, check the diff for secrets, customer names, production data, and bulk mockup files.
 
 | Question | Options |
 |----------|---------|
 | "Spike done. What next?" | 1. Promote to a plan or a one-shot, 2. Promote to a draft PR from the spike branch, 3. Iterate (one more round in the same worktree), 4. Drop |
 
-For option 1, give the `/desplega:create-plan` or `/desplega:one-shot` command with the report path. Use `/desplega:one-shot` only for 3 phases or fewer in one subsystem.
+- **Option 1:** give the `/desplega:create-plan` or `/desplega:one-shot` command with the report path. Use `/desplega:one-shot` only for 3 phases or fewer in one subsystem. To use spike code, implement it again or copy the named files.
+- **Option 2:** push only the files that the PR needs.
 
 Then remove the spike resources:
 
 1. In all cases, stop the dev servers and delete the infra.
-2. Copy each file in the Keep section into `thoughts/<username|shared>/spikes/assets/<slug>/`. Change its path in the report.
-3. Remove each spike worktree and its branch (`git worktree remove`, `git branch -D`). Do not do this for option 2 or option 3. Use `--force` only after step 2.
-4. Update the Resources section of the report with the final state of each resource. Do not delete the report.
+2. For options 1 and 4, copy each file in the Keep section into `thoughts/<username|shared>/spikes/assets/<slug>/` and change its path in the report. Then remove each spike worktree and its branch (`git worktree remove`, `git branch -D`). Use `--force` only after the copy.
+3. Update the Resources section of the report with the final state of each resource. Keep the report file.
 
-## Rules
-
-- Do not merge spike code into a feature branch. Implement the change again, or copy the named files.
-- Before each push, check the diff for secrets, customer names, and production data. Push only the files that the PR needs. Do not push bulk mockup files.
-- Do not end without the report file.
-- Do not end with a spike worktree that the report does not list.
+The spike is done when the report file exists and its Resources section lists every worktree that the spike made, with its final state.

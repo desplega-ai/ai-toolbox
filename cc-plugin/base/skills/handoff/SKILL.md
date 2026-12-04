@@ -1,11 +1,12 @@
 ---
 name: handoff
-description: Write one self-contained prompt per topic, so that a new session can continue the work with no extra question. Use when the user says "give me a prompt for a new session", "hand off", "handoff", or "split this session", when the context hook note asks for prompts, or when the user invokes /handoff.
+description: Write one self-contained prompt per topic, so that a new session can continue the work with no extra question. Use when the user asks for a prompt for a new session, to hand off, or to split this session, when the context hook note asks for prompts, or when the user invokes /handoff.
+argument-hint: "[split] [notes]"
 ---
 
 # Handoff
 
-The user pastes each prompt into a new session. The new session has no access to this chat. It must start the work with no extra question.
+Write the prompts and stop. The topics continue in the new sessions, not in this skill. Treat the argument text as extra notes from the user. A leading `split` selects split mode and is not a note.
 
 ## Step 1: Find the topics
 
@@ -20,7 +21,7 @@ Get each fact from a command, not from memory:
 - PR: `gh pr view --json url,state`
 - Plan: the plan path, and the first phase that has unchecked boxes.
 
-If a command does not give a fact, write `unknown`. Do not guess.
+If a command does not give a fact, write `unknown`.
 
 ## Step 3: Write the prompts
 
@@ -37,14 +38,9 @@ Constraints: <rules from the user for this work>
 ```
 
 - If a desplega plan exists, start the prompt with `/desplega:implement-plan <plan path>`. Then add only the facts that the plan does not hold.
-- If the state does not fit in 25 lines, write it to `thoughts/<username|shared>/handoffs/YYYY-MM-DD-<slug>.md` with `date` and `topic` frontmatter. The prompt then starts with "Read <abs path> first."
-- Use absolute paths. Do not refer to this chat ("as discussed", "option 2").
+- If the state does not fit in 25 lines, write it to `thoughts/<username|shared>/handoffs/YYYY-MM-DD-<slug>.md` with `date` and `topic` frontmatter. This is the only place for handoff files. The prompt then starts with "Read <abs path> first."
+- Make each prompt stand alone: absolute paths, and no references to this chat ("as discussed", "option 2").
 
 ## Step 4: Offer to start
 
-If the harness has a tool that starts a new thread or session, ask the user with `AskUserQuestion` whether to start one for each prompt. Start nothing without a yes.
-
-## Rules
-
-- Do not continue the work of a topic in this skill. Write the prompts and stop.
-- Do not write handoff files to `~/.claude/`. Use the `thoughts/` path above.
+If the harness has a tool that starts a new thread or session, ask the user with `AskUserQuestion` whether to start one for each prompt. Start a session only after a yes.

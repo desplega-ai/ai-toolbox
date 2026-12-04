@@ -7,27 +7,7 @@ allowed-tools: Read, Grep, Glob
 
 # Research Codebase
 
-A thin wrapper that invokes the `desplega:researching` skill with autonomy controls.
+Invoke the `desplega:researching` skill with the research query (the text after the flag) and the autonomy mode.
 
-## When Invoked
-
-1. **Parse autonomy mode from arguments:**
-   - Check for `--autonomy=autopilot|critical|verbose` flag
-   - If document frontmatter has `autonomy:` field, use that as default
-   - Otherwise, use Critical. Do not ask.
-
-2. **ALWAYS invoke the `desplega:researching` skill:**
-   - Pass the research query (everything after the flag)
-   - Pass the autonomy mode determined above
-   - Let the skill handle all research logic
-
-3. **If no query provided:**
-   - Respond with: "I'm ready to research the codebase. Please provide your research question or area of interest."
-
-## Example Usage
-
-```
-/research how does the authentication system work
-/research --autonomy=autopilot document all API endpoints
-/research --autonomy=verbose analyze the database schema
-```
+- **Autonomy mode:** `--autonomy=autopilot|critical|verbose`. Without the flag, use the `autonomy:` frontmatter of the document. Else use Critical, with no question.
+- **No query:** ask with `AskUserQuestion` for the research question.

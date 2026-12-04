@@ -1,6 +1,7 @@
 ---
 name: learning
 description: Compounding knowledge across projects and teams. Captures, searches, and promotes institutional learnings via tiered backends (local/qmd/agent-fs).
+argument-hint: "[capture|recall|promote|review] [args...]"
 ---
 
 # Learning
@@ -10,7 +11,7 @@ You are managing institutional knowledge — capturing insights, searching prior
 ## When to Use
 
 This skill activates when:
-- User invokes `/learning` command
+- User invokes `/desplega:learning`
 - Another skill references `desplega:learning`
 - User says "let's capture this," "what did we learn about X," or similar knowledge-management phrases
 
@@ -28,7 +29,7 @@ Parse the first argument to determine the flow:
 
 ---
 
-## Setup / Status (`/learning` with no args)
+## Setup / Status (`/desplega:learning` with no args)
 
 1. **Check for config**: Read `~/.agentic-learnings.json`
 2. **If not found** (first run):
@@ -52,8 +53,8 @@ Parse the first argument to determine the flow:
    - If yes, append the following section to the chosen CLAUDE.md:
      ```markdown
      ## Learning System
-     Use `/learning recall <topic>` before research/planning to check for prior learnings.
-     Use `/learning capture` to record significant insights, decisions, and gotchas.
+     Use `/desplega:learning recall <topic>` before research/planning to check for prior learnings.
+     Use `/desplega:learning capture` to record significant insights, decisions, and gotchas.
      Config: `~/.agentic-learnings.json`
      ```
 3. **If found** (returning user):
@@ -63,11 +64,11 @@ Parse the first argument to determine the flow:
 
 ---
 
-## Capture (`/learning capture`)
+## Capture (`/desplega:learning capture`)
 
 ### Step 1: Get the Insight
 
-- If invoked with inline text (e.g., `/learning capture "qmd requires manual update"`): use that as the insight
+- If invoked with inline text (e.g., `/desplega:learning capture "qmd requires manual update"`): use that as the insight
 - If no text provided: use **AskUserQuestion**: "What insight or learning would you like to capture?"
 
 ### Step 2: Significance Check
@@ -103,7 +104,7 @@ Use **AskUserQuestion**: "Should this learning be personal or shared?" with opti
 1. Generate filename: `YYYY-MM-DD-<slug>.md`
    - Slug: derive from topic, lowercase, hyphens, max 50 chars
    - When capturing to shared scope, include author name in slug to avoid multi-user conflicts (e.g., `2026-03-19-taras-qmd-indexing.md`)
-2. Fill the template from `cc-plugin/base/skills/learning/template.md` with the collected information
+2. Fill `template.md` in this skill's directory with the collected information
 3. Write using the **Write** tool to the appropriate path
 4. **Sync backends**:
    - If qmd backend enabled: run `qmd update` via Bash
@@ -112,11 +113,11 @@ Use **AskUserQuestion**: "Should this learning be personal or shared?" with opti
 
 ---
 
-## Recall (`/learning recall`)
+## Recall (`/desplega:learning recall`)
 
 ### Step 1: Get the Topic
 
-- If invoked with a topic (e.g., `/learning recall qmd indexing`): use that
+- If invoked with a topic (e.g., `/desplega:learning recall qmd indexing`): use that
 - If no topic: use **AskUserQuestion**: "What topic would you like to search for?"
 
 ### Step 2: Search All Configured Backends in Parallel
@@ -136,7 +137,7 @@ Query all enabled backends simultaneously:
 
 ---
 
-## Promote (`/learning promote`)
+## Promote (`/desplega:learning promote`)
 
 ### Step 1: Select a Learning
 
@@ -160,7 +161,7 @@ Use **AskUserQuestion**: "Where should this learning be promoted to?" with optio
 
 ---
 
-## Review (`/learning review`)
+## Review (`/desplega:learning review`)
 
 ### Step 1: List All Learnings
 
