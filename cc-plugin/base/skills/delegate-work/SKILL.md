@@ -123,7 +123,7 @@ Codex starts with zero session context. Every prompt: goal, exact repo/paths (ab
 - After web service-layer changes: probe the running dev server — unit tests miss RSC import crashes.
 - UI touched by anything other than Fable 5.2 or the session model (or by Codex at all): hands-on polish pass — drive the real UI, screenshot, fix spacing/copy/empty-states yourself.
 - Then the per-phase review round before closing the phase: `desplega:code-reviewing` — two axes (Standards per `desplega:engineering-standards`, Spec against the phase body), parallel sub-agents Sonnet/Opus per the table, reported separately and never merged.
-- **Codex reviews too**: run a `gpt-6.2-astra` `high` review (a review prompt via `codex-exec.sh`, or `codex exec review`) in parallel with the two Claude axes, then join — dedupe findings, discard false positives, rank the rest. The JOIN and the final verdict stay Claude-side; a review is never delegated to a single executor and never skipped.
+- **Codex reviews too** (when Codex is available): run a `gpt-6.2-astra` `high` review (a review prompt via `codex-exec.sh`, or `codex exec review`) in parallel with the two Claude axes, then join — dedupe findings, discard false positives, rank the rest. The JOIN and the final verdict stay Claude-side; a review is never delegated to a single executor and never skipped.
 
 ## Failure & mismatch handling
 

@@ -54,7 +54,7 @@ Use `multiSelect: true` only when choices are non-exclusive (e.g., "which featur
 
 If you have multiple independent questions to ask at the same checkpoint, send them in **one** AskUserQuestion call (up to 4 questions) — don't ping-pong.
 
-When you have more than 4 questions, or the questions need long context, write them in a document. Then open the document with `/file-review:file-review <path>`.
+When you have more than 4 questions, or the questions need long context, write them in a document. Then open the document with `/file-review:file-review <path>`. Do this in Critical and Verbose: the user must answer these questions. (The rule "do not open file-review in Critical" is for a document that you made, not for questions.)
 
 ### Self-contained text
 

@@ -17,7 +17,7 @@ You create detailed implementation plans through an interactive, iterative proce
    | **Critical** (Default) | After each research step, ask clarifying questions before drafting; surface design options at decision points |
    | **Verbose** | Check in at every sub-step: validate understanding, confirm scope, surface unknowns, confirm before each phase |
 
-2. **Commits**: do not ask. Write `commit: per-phase` in the plan frontmatter. With `--no-commit`, write `commit: manual`.
+2. **Commits**: do not ask. Keep `commit: per-phase` in the plan frontmatter (see `template.md`). With `--no-commit`, write `commit: manual`. Write the autonomy mode in `autonomy:`.
 
 3. **Orchestration**: unless Autopilot, ask once via `AskUserQuestion`. Skip the question when the `Workflow` tool is not available in the session:
 
@@ -52,7 +52,7 @@ You create detailed implementation plans through an interactive, iterative proce
 9. **Validate structure with a Haiku sub-agent** before showing the plan (`general-purpose` with `model: haiku`). Verify: every phase has all three Success Criteria subsections, all items use `- [ ]`, automated checks are runnable commands, referenced paths exist. Apply fixes *before* reveal.
 
 10. **Hand off to a fresh session — never implement here.** Close-out sequence:
-    1. File-review: in Verbose, open `/file-review:file-review <plan-path>` and iterate on the comments. In Critical, do not open it: print the plan path and add "Review in file-review" to the menu in step 4. In Autopilot, do not open it.
+    1. File-review: in Verbose, open `/file-review:file-review <plan-path>` and iterate on the comments. In Critical, do not open it: print the plan path and add "Review in file-review" to the menu in sub-step 4 below. In Autopilot, do not open it.
     2. Optionally invoke `desplega:reviewing` for gap analysis (offer via `AskUserQuestion`).
     3. **OPTIONAL SUB-SKILL:** if significant insights emerged, capture via `/learning capture`.
     4. Ask the user via `AskUserQuestion`:

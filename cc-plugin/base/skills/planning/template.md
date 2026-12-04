@@ -1,3 +1,12 @@
+---
+date: YYYY-MM-DD
+author: [name]
+topic: "[Feature/Task Name]"
+status: draft
+autonomy: critical
+commit: per-phase
+---
+
 # [Feature/Task Name] Implementation Plan
 
 ## Overview
