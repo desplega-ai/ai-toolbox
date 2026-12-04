@@ -3,7 +3,7 @@
 
 This hook intercepts Write and Edit operations targeting thoughts directories
 and validates:
-1. Path structure: thoughts/{username|agentId|shared}/{research|plans|plans-yolo|brainstorms|qa|questions|learnings|reviews}/YYYY-MM-DD-topic.md
+1. Path structure: thoughts/{username|agentId|shared}/{research|plans|plans-yolo|brainstorms|qa|questions|learnings|reviews|spikes}/YYYY-MM-DD-topic.md
    (design-docs/ is the exception: thoughts/{...}/design-docs/system-slug.md — living docs, no date prefix)
 2. File format: Must have YAML frontmatter (for Write operations)
 3. Exception: any file under an assets/ folder of a thoughts subdirectory
@@ -21,7 +21,7 @@ import sys
 # Screenshots, wireframes and recordings that support a doc live in an assets/
 # folder next to it. They have no date prefix and no frontmatter.
 ASSETS_PATTERN = re.compile(
-    r'thoughts/[^/]+/(?:research|plans|plans-yolo|brainstorms|qa|questions|learnings|reviews|design-docs)/assets/[^/]'
+    r'thoughts/[^/]+/(?:research|plans|plans-yolo|brainstorms|qa|questions|learnings|reviews|spikes|design-docs)/assets/[^/]'
 )
 
 
@@ -46,6 +46,7 @@ def validate_path(file_path: str) -> tuple[bool, str]:
     questions_pattern = r'thoughts/[^/]+/questions/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
     learnings_pattern = r'thoughts/[^/]+/learnings/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
     reviews_pattern = r'thoughts/[^/]+/reviews/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
+    spikes_pattern = r'thoughts/[^/]+/spikes/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
     # Design docs are living per-system docs — named by system slug, not dated
     design_docs_pattern = r'thoughts/[^/]+/design-docs/[\w-]+\.md$'
 
@@ -105,6 +106,13 @@ def validate_path(file_path: str) -> tuple[bool, str]:
                 "Expected: thoughts/{username|agentId|shared}/reviews/YYYY-MM-DD-topic-slug.md\n"
                 f"Got: {file_path}"
             )
+    elif "/spikes/" in file_path:
+        if not re.search(spikes_pattern, file_path):
+            return False, (
+                "Invalid spike path format.\n"
+                "Expected: thoughts/{username|agentId|shared}/spikes/YYYY-MM-DD-topic-slug.md\n"
+                f"Got: {file_path}"
+            )
     elif "/design-docs/" in file_path:
         if not re.search(design_docs_pattern, file_path):
             return False, (
@@ -115,7 +123,7 @@ def validate_path(file_path: str) -> tuple[bool, str]:
     else:
         return False, (
             "Invalid thoughts subdirectory.\n"
-            "Thoughts files must be in 'research', 'plans', 'plans-yolo', 'brainstorms', 'qa', 'questions', 'learnings', 'reviews', or 'design-docs' subdirectory.\n"
+            "Thoughts files must be in 'research', 'plans', 'plans-yolo', 'brainstorms', 'qa', 'questions', 'learnings', 'reviews', 'spikes', or 'design-docs' subdirectory.\n"
             f"Got: {file_path}"
         )
 

@@ -22,7 +22,7 @@ You create detailed implementation plans through an interactive, iterative proce
    | Question | Options |
    |----------|---------|
    | "Create a commit after each phase once manual verification passes?" | 1. Yes (Recommended), 2. No, I'll handle commits |
-   | "Run the research spikes as Workflow scripts? (more parallel agents, higher token use)" | 1. Yes — Workflow fan-out, 2. No — plain sub-agents (Default) |
+   | "Run the research fan-out as Workflow scripts? (more parallel agents, higher token use)" | 1. Yes — Workflow fan-out, 2. No — plain sub-agents (Default) |
 
    A "yes" on the second question is the explicit opt-in the Workflow tool requires. In Autopilot (no questions asked), default to plain sub-agents.
 
@@ -34,11 +34,11 @@ You create detailed implementation plans through an interactive, iterative proce
 
 2. **Sub-agent everything heavy** — file reads, research, validation. Default to `run_in_background: true`. Keep raw tool output out of the main session.
    *Sub-agent menu*: `codebase-locator` (find files), `codebase-analyzer` (understand current implementation), `codebase-pattern-finder` (find similar features), `context7` MCP (library/framework specifics), `Explore` or `general-purpose` (read mentioned files).
-   *Executor routing*: if `desplega:delegate-work` is available, pick each sub-agent's model per its matrix (locate → Haiku, analyze → Sonnet) instead of spawning on defaults. If Workflow fan-out was opted in during Setup, run each section's research spike as a Workflow script (`model`/`effort`/`agentType` opts per the same matrix) — the plan drafting itself always stays in the main session.
+   *Executor routing*: if `desplega:delegate-work` is available, pick each sub-agent's model per its matrix (locate → Haiku, analyze → Sonnet) instead of spawning on defaults. If Workflow fan-out was opted in during Setup, run each section's research fan-out as a Workflow script (`model`/`effort`/`agentType` opts per the same matrix) — the plan drafting itself always stays in the main session.
 
 3. **Ask via `AskUserQuestion`** — see `desplega:ask-user` for conventions. Never ask in chat as plain bullets.
 
-4. **Ask after each step (Critical/Verbose), then loop** — work the plan section by section: **Current State Analysis → Implementation Approach → Phase Outline → Phase Details**. For each section: spawn sub-agents → synthesize findings (with `file:line` refs) → ask gaps via `AskUserQuestion` → draft → next section. Assumed inputs are the #1 source of bad plans.
+4. **Ask after each step (Critical/Verbose), then loop** — work the plan section by section: **Current State Analysis → Implementation Approach → Phase Outline → Phase Details**. For each section: spawn sub-agents → synthesize findings (with `file:line` refs) → ask gaps via `AskUserQuestion` → draft → next section. Assumed inputs are the #1 source of bad plans. When a decision depends on a fact that only a run can give, offer a spike (`/desplega:spike`) before you draft that phase.
 
 5. **Concrete deliverable per phase** — every phase Overview names what file/feature/output exists when it's done. "Improve X", "refactor Y" are smells.
 

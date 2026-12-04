@@ -127,11 +127,12 @@ Then use **AskUserQuestion** with:
 
 | Question | Options |
 |----------|---------|
-| "What's the next step?" | 1. Start research based on this brainstorm (→ `/research`), 2. Create a plan directly (→ `/create-plan`), 3. Done for now (park the brainstorm) |
+| "What's the next step?" | 1. Start research based on this brainstorm (→ `/research`), 2. Create a plan directly (→ `/create-plan`), 3. Spike it (→ `/desplega:spike`), 4. Done for now (park the brainstorm) |
 
 Based on the answer:
 - **Research**: Suggest the `/research` command with the brainstorm file as input context
 - **Plan**: Suggest the `/create-plan` command with the brainstorm file as input context
+- **Spike**: Invoke the `desplega:spike` skill with the open question from the brainstorm
 - **Done**: Set the document's `status` to `parked` or `complete` as appropriate
 
 ## Document Evolution

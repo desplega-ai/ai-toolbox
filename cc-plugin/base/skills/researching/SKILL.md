@@ -146,11 +146,12 @@ A "yes" here is the explicit opt-in the Workflow tool requires. When the tool is
 
     | Question | Options |
     |----------|---------|
-    | "Research is complete. What's the next step?" | 1. Create a plan based on this research (→ `/create-plan`), 2. Run a review first (→ `/review`), 3. Done for now |
+    | "Research is complete. What's the next step?" | 1. Create a plan based on this research (→ `/create-plan`), 2. Run a review first (→ `/review`), 3. Spike it (→ `/desplega:spike`), 4. Done for now |
 
     Based on the answer:
     - **Plan**: Suggest the `/create-plan` command with the research file as input context
     - **Review**: Invoke the `desplega:reviewing` skill on the research document
+    - **Spike**: Invoke the `desplega:spike` skill with the open question from the research
     - **Done**: No further action needed
 
 ## Review Integration

@@ -63,7 +63,9 @@ Tag scheme: `cc-desplega-<semver>`. Current pinnable tags:
 | `cc-desplega-2.0.0` | Latest tag. Shape D planning, three Success Criteria buckets, v-skills (DAG plans), step-running (the last two removed in 3.0.0). |
 | `cc-desplega-1.13.0` | Last 1.x release. Pin here if you want pre-v2 behavior. |
 
-Current version on `main` is `3.1.0`.
+Current version on `main` is `3.2.0`.
+
+**v3.2.0**: New `spike` skill and `/spike` command. A spike answers one question in an isolated worktree, writes a report to `thoughts/<user>/spikes/`, and ends with promote, iterate, or drop. Brainstorming, research, and planning offer a spike as a next step.
 
 **v3.1.0**: The context hook gives silent notes at 50% and 75% of the window and asks one question at 80%. The same thresholds apply to every window size. The `Stop` hook (`stop_confirm.py`) is removed. The hook never blocks a stop.
 
@@ -102,6 +104,7 @@ Inside you will find:
 | `implement-plan` | Execute approved plans phase by phase |
 | `brainstorm` | Interactive Socratic Q&A exploration of ideas |
 | `one-shot` | Plan and implement a small task in one session with a lightweight yolo plan |
+| `spike` | Run a time-boxed spike that answers one question and ends with a report |
 | `review` | Structured critique of research, plan, and brainstorm documents |
 | `continue-handoff` | Continue work from a saved handoff file |
 | `learning` | Capture, search, and promote institutional learnings across projects |
@@ -119,6 +122,7 @@ Inside you will find:
 | `delegate-work` | Executor routing policy — picks the model (Claude tier or Codex variant) for every delegated task, with worktree/exec mechanics via `codex-exec.sh` |
 | `brainstorming` | Socratic Q&A exploration producing pre-PRD documents |
 | `one-shot` | Small-scope plan+implement in one session, tracked in a `plans-yolo/` file; escalates to `create-plan` past ~3 phases or one subsystem |
+| `spike` | Time-boxed experiment in an isolated worktree: a `spikes/` report with a verdict, then promote, iterate, or drop |
 | `reviewing` | Structured critique with severity categorization |
 | `phase-running` | Atomic phase execution as background sub-agent |
 | `learning` | Compounding knowledge via tiered backends (local/qmd/agent-fs) |
@@ -161,6 +165,7 @@ flowchart LR
     R[research]:::stage
     P[create-plan]:::stage
     OS["one-shot<br/><i>small scope</i>"]:::stage
+    SP["spike<br/><i>one question</i>"]:::aux
     I[implement-plan]:::stage
     PR[phase-running]:::aux
     BP[babysit-pr]:::stage
@@ -182,6 +187,11 @@ flowchart LR
     P -.->|downscope| OS
     OS -.->|escalate| P
     RV -.->|critique| P
+    B --> SP
+    R --> SP
+    P -.->|open fact| SP
+    SP -.->|promote| P
+    SP -.->|promote| OS
 
     classDef stage fill:#1f6feb,stroke:#0b3a8f,color:#fff,font-weight:bold;
     classDef aux fill:#eef2f7,stroke:#6b7280,color:#111;
@@ -191,6 +201,7 @@ flowchart LR
 
 **Variants and helpers:**
 - `one-shot` collapses the plan, implement, and review steps into one session for small tasks (about 3 phases or fewer, one subsystem). It tracks the work in a small `plans-yolo/` file. When the scope grows, it stops and hands off to `create-plan`.
+- `spike` answers one question with the least work, in an isolated worktree. It writes a `spikes/` report with a verdict. Then it promotes the result to `create-plan` or `one-shot`, runs one more round, or drops it.
 - `implement-plan` runs each phase in a `phase-running` sub-agent and ends with one end-to-end evidence run.
 - `babysit-pr` takes the PR from `implement-plan` or `one-shot` and keeps it moving until it is clean on its head commit.
 - `delegate-work` layers on top of `implement-plan` and ad-hoc sub-agent spawning. The orchestration stays the same, but each phase or task goes to the cheapest executor (Claude tier or Codex variant) that clears the quality bar.

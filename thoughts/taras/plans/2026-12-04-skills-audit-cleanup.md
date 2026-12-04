@@ -270,16 +270,16 @@ Rules: spike code does not merge into a feature branch (implement again, or copy
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] Files exist: `test -f cc-plugin/base/skills/spike/SKILL.md && test -f cc-plugin/base/commands/spike.md`
-- [ ] Skill is short: `test "$(wc -l < cc-plugin/base/skills/spike/SKILL.md)" -le 110`
-- [ ] Hook accepts a spike path: `echo '{"tool_name":"Write","tool_input":{"file_path":"/x/thoughts/taras/spikes/2026-12-04-demo.md","content":"---\ndate: 2026-12-04\n---\n# x"}}' | python3 cc-plugin/base/hooks/validate-thoughts.py; test $? -eq 0`
-- [ ] Hook rejects a bad name: `echo '{"tool_name":"Write","tool_input":{"file_path":"/x/thoughts/taras/spikes/demo.md","content":"---\ndate: 2026-12-04\n---\n# x"}}' | python3 cc-plugin/base/hooks/validate-thoughts.py; test $? -eq 2`
-- [ ] Hooks compile: `python3 -m py_compile cc-plugin/base/hooks/*.py`
-- [ ] Version: `grep -q '"version": "3.2.0"' cc-plugin/base/.claude-plugin/plugin.json`
+- [x] Files exist: `test -f cc-plugin/base/skills/spike/SKILL.md && test -f cc-plugin/base/commands/spike.md`
+- [x] Skill is short: `test "$(wc -l < cc-plugin/base/skills/spike/SKILL.md)" -le 110`
+- [x] Hook accepts a spike path: `echo '{"tool_name":"Write","tool_input":{"file_path":"/x/thoughts/taras/spikes/2026-12-04-demo.md","content":"---\ndate: 2026-12-04\n---\n# x"}}' | python3 cc-plugin/base/hooks/validate-thoughts.py; test $? -eq 0`
+- [x] Hook rejects a bad name: `echo '{"tool_name":"Write","tool_input":{"file_path":"/x/thoughts/taras/spikes/demo.md","content":"---\ndate: 2026-12-04\n---\n# x"}}' | python3 cc-plugin/base/hooks/validate-thoughts.py; test $? -eq 2`
+- [x] Hooks compile: `python3 -m py_compile cc-plugin/base/hooks/*.py`
+- [x] Version: `grep -q '"version": "3.2.0"' cc-plugin/base/.claude-plugin/plugin.json`
 
 #### Automated QA:
-- [ ] In a scratch git repo under `/tmp/spike-qa-repo`, run `claude --plugin-dir <repo>/cc-plugin/base -p "/desplega:spike which is faster for 1e6 integers in python: sorted() or list.sort()? cap: 5 minutes, no questions, drop at the end"`. Check: a report exists at `thoughts/*/spikes/2026-*-*.md` with a verdict and numbers, and `git worktree list` shows only the main tree.
-- [ ] `claude --plugin-dir cc-plugin/base -p "do a little bg spike on whether cc-notch can read cost from ccusage. Only tell me which skill you would load, then stop."` names `desplega:spike`.
+- [x] In a scratch git repo under `/tmp/spike-qa-repo`, run `claude --plugin-dir <repo>/cc-plugin/base -p "/desplega:spike which is faster for 1e6 integers in python: sorted() or list.sort()? cap: 5 minutes, no questions, drop at the end"`. Check: a report exists at `thoughts/*/spikes/2026-*-*.md` with a verdict and numbers, and `git worktree list` shows only the main tree.
+- [x] `claude --plugin-dir cc-plugin/base -p "do a little bg spike on whether cc-notch can read cost from ccusage. Only tell me which skill you would load, then stop."` names `desplega:spike`.
 
 #### Manual Verification:
 - [ ] Taras runs one real spike with the skill (see Manual E2E) and confirms the report shape and the end menu.
