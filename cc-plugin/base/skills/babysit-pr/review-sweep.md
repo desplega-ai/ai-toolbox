@@ -35,9 +35,10 @@ EOF
 1. **Read.** Run `list`.
 2. **Verify each claim** before you change code. Bot reviewers are often correct, and sometimes wrong with confidence. Read the code that the comment points to.
 3. **Fix** each real problem. Put the fixes in a commit that is separate from the original work, so that the reviewer can see the change.
-4. **Reply** to each thread. Also reply to the threads that you decline.
-5. **Resolve** each thread.
-6. **Check** with `verify`. Then push. The push is always the last step. A thread that you resolve before you push the fix looks dismissed.
+4. **Push** the fixes. A thread that you resolve before the fix is on GitHub looks dismissed.
+5. **Reply** to each thread. Also reply to the threads that you decline.
+6. **Resolve** each thread.
+7. **Check** with `verify`.
 
 ## Verify a claim
 
@@ -72,7 +73,7 @@ Do not thank the reviewer. Use one line of acknowledgement or less, then the con
 
 ## Traps
 
-- **Resolve before push.** The thread is resolved, but the code on GitHub does not have the fix. Always push last.
+- **Resolve before push.** The thread is resolved, but the code on GitHub does not have the fix. Push first, then reply and resolve.
 - **`gh pr view --comments` looks empty.** It does not show inline review threads. Use `list`.
 - **A bot reviews again after a push.** It can open new threads or findings. Run `list` again after the push, and do one more sweep.
 - **Outdated threads** (`outdated` flag) point to lines that moved. Reply to them. The point of the comment usually stays true.

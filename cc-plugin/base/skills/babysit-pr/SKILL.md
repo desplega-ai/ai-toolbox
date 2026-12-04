@@ -21,8 +21,8 @@ decision belongs to the user.
 A turn in a babysit run ends in exactly one of two ways:
 
 1. A `wait` command runs in the background.
-2. You write the final report: the PR is done, merged, or closed, the user told you to stop, or
-   a stop question got no answer (see Guardrails).
+2. You write the final report: the PR is done, merged, or closed, the user told you to stop,
+   a stop question got no answer (see Guardrails), or a `--once` round is complete.
 
 Do not end a turn in a different way. When `wait` exits, start the next round at once. The
 `next` field in the `wait` output repeats this instruction. This keeps the loop alive after a
@@ -79,8 +79,8 @@ calls:
 ## One round
 
 1. **Snapshot.** Run `snapshot` and read the output.
-2. **Done check.** If the PR meets the definition of done, go to Merge with `--merge`. Without
-   `--merge`, write the final report. If `state` is `MERGED`, go to After the merge. If `state`
+2. **Done check.** If the PR meets the definition of done, go to Merge with `--merge` (never
+   with `--once`). Else write the final report. If `state` is `MERGED`, go to After the merge. If `state`
    is `CLOSED`, write the final report.
 3. **Rebase** if `gates.upToDate` is false.
    1. Run `git fetch origin <base.ref>`.
@@ -98,7 +98,7 @@ calls:
    `gh run rerun <run-id> --failed` one time. If the same check fails again, treat the failure
    as real.
 5. **Findings.** If `threads.unresolved` is above 0 or `findings` is not empty, follow
-   `review-sweep.md`: verify, fix, reply, and resolve. Do not push yet.
+   `review-sweep.md` steps 1-3: verify and fix. Do not push, reply, or resolve yet.
    - Keep the PR at the size of its goal. Fix real bugs in the intended case. Decline other
      findings with a written reason, and list them as follow-ups. Examples: tests that the goal
      does not need, guards for rare edge cases, extra integration or compatibility, small
@@ -112,7 +112,8 @@ calls:
 6. **Push one time**, after all fixes of the round. After a rebase, run
    `git push --force-with-lease=<branch>:<old-head>`. If the lease fails, the remote branch has
    commits that you do not have. Fetch, then stop and ask. Do not overwrite those commits.
-   Never force-push without a lease.
+   Never force-push without a lease. After the push, do `review-sweep.md` steps 5-7: reply,
+   resolve, and check.
 7. **Re-trigger** each relevant reviewer (see the next section). Send one trigger per reviewer
    per round. Send a trigger only after a push, or when a relevant reviewer has no activity on
    head.
@@ -191,9 +192,11 @@ Only with `--merge`, and only when the PR meets the definition of done.
 
 1. Run `git fetch` and a new `snapshot`. Continue only when that snapshot meets the definition
    of done on the same `head.oid`.
-2. Run `gh pr merge <N> --repo <owner/name> --match-head-commit <head.oid> --<method>`. Use the
-   merge method of the repo. If you cannot find the method, ask. If the base branch uses a merge
-   queue, do not give a method.
+2. Run one of these commands:
+   - No merge queue: `gh pr merge <N> --repo <owner/name> --match-head-commit <head.oid> --<method>`.
+     Use the merge method of the repo. If you cannot find the method, ask.
+   - Merge queue on the base branch: `gh pr merge <N> --repo <owner/name> --match-head-commit <head.oid>`,
+     with no method.
 3. Read the result. `gh pr merge` does not always merge at once:
    - If the base branch uses a merge queue, the command adds the PR to the queue.
    - If the required checks are not done, the command turns on auto-merge.
@@ -207,15 +210,19 @@ Do these steps when `state` is `MERGED` and the run has `--merge`. Without `--me
 the steps in the final report as next steps for the user.
 
 1. Find the main worktree: the first `worktree` line of `git worktree list --porcelain`. Run
-   the next steps from there.
-2. If the PR branch is checked out in the main worktree, run `git switch <default branch>`.
-3. Run `git pull --ff-only` on the default branch.
-4. Remove the PR worktree (`git worktree remove <path>`). Do not force. If the worktree has
+   each git command of the next steps as `git -C <main worktree>`. Do not `cd` into the PR
+   worktree.
+2. Find the default branch: `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
+3. If `git status --porcelain` in the main worktree shows changes, do not switch and do not
+   pull. Report the changes. Else, if the PR branch is checked out there, run
+   `git switch <default branch>`.
+4. If the main worktree is on the default branch, run `git pull --ff-only`. Else report it.
+5. Remove the PR worktree (`git worktree remove <path>`). Do not force. If the worktree has
    uncommitted changes, keep it and report them. If the harness made the worktree (for example,
    the session started in it), keep it and say so in the report.
-5. Delete the local PR branch with `git branch -D <branch>`, only when its tip is the merged
-   `head.oid`. Else keep it and report it.
-6. Stop the dev servers and background watchers that this session started.
+6. Delete the local PR branch with `git branch -D <branch>` only when both are true: no worktree
+   has the branch checked out, and its tip is the merged `head.oid`. Else keep it and report it.
+7. Stop the dev servers and background watchers that this session started.
 
 ## Waiting
 
