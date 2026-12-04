@@ -19,7 +19,7 @@ Asking in chat looks like a request for free-form prose; AskUserQuestion gives t
 - Choosing between viable design options
 - Confirming a non-trivial assumption before acting on it
 - Approving a phase boundary, plan structure, or destructive action
-- Capturing a workflow preference (e.g., commit-per-phase)
+- Capturing a workflow preference (e.g., Workflow fan-out)
 
 ## When NOT to Use
 
@@ -53,6 +53,16 @@ Use `multiSelect: true` only when choices are non-exclusive (e.g., "which featur
 ### Batching
 
 If you have multiple independent questions to ask at the same checkpoint, send them in **one** AskUserQuestion call (up to 4 questions) — don't ping-pong.
+
+When you have more than 4 questions, or the questions need long context, write them in a document. Then open the document with `/file-review:file-review <path>`.
+
+### Self-contained text
+
+Each question and each option must make sense alone. Do not write "option 1", "A4", or a label that only earlier chat text defines.
+
+### Free-text answers
+
+A free-text answer that asks something back is a question. Answer it. Then ask your question again.
 
 ## Good Example
 

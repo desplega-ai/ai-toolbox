@@ -63,7 +63,9 @@ Tag scheme: `cc-desplega-<semver>`. Current pinnable tags:
 | `cc-desplega-2.0.0` | Latest tag. Shape D planning, three Success Criteria buckets, v-skills (DAG plans), step-running (the last two removed in 3.0.0). |
 | `cc-desplega-1.13.0` | Last 1.x release. Pin here if you want pre-v2 behavior. |
 
-Current version on `main` is `3.2.0`.
+Current version on `main` is `3.3.0`.
+
+**v3.3.0**: New `handoff` skill and `/handoff` command: one prompt per topic for a new session. They replace the `context-handoff` agent and `/continue-handoff`. `babysit-pr` holds the review sweep (the `tackle-gh-comments` skill and command are removed), has `--once`, opens a PR when there is none, and cleans up after the merge. New `/land` command (`babysit-pr --merge`). `delegate-work` routes to Codex `gpt-6.2-sol`, `gpt-6.2-astra`, and Fable 5.2, and uses a harness delegation tool when one exists. `create-plan` and `research` do not ask for the autonomy mode (default Critical). `planning` and `implementing` do not ask about commits (plan frontmatter `commit:`, default `per-phase`). file-review opens by default only in Verbose. `one-shot` warns and continues past its scope. A command with the same name as a skill now reads the skill file directly.
 
 **v3.2.0**: New `spike` skill and `/spike` command. A spike answers one question in an isolated worktree, writes a report to `thoughts/<user>/spikes/`, and ends with promote, iterate, or drop. Brainstorming, research, and planning offer a spike as a next step.
 
@@ -121,7 +123,7 @@ Inside you will find:
 | `implementing` | Phase-by-phase plan execution with verification |
 | `delegate-work` | Executor routing policy — picks the model (Claude tier or Codex variant) for every delegated task, with worktree/exec mechanics via `codex-exec.sh` |
 | `brainstorming` | Socratic Q&A exploration producing pre-PRD documents |
-| `one-shot` | Small-scope plan+implement in one session, tracked in a `plans-yolo/` file; escalates to `create-plan` past ~3 phases or one subsystem |
+| `one-shot` | Small-scope plan+implement in one session, tracked in a `plans-yolo/` file. Past ~3 phases or one subsystem it warns in one line and continues |
 | `spike` | Time-boxed experiment in an isolated worktree: a `spikes/` report with a verdict, then promote, iterate, or drop |
 | `reviewing` | Structured critique with severity categorization |
 | `phase-running` | Atomic phase execution as background sub-agent |
@@ -133,6 +135,16 @@ Inside you will find:
 | `feedback` | Radically Candid feedback, based on Kim Scott's framework |
 | `ask-user` | Shared conventions for `AskUserQuestion` prompts across the other skills |
 | `comms` | Four re-expression modes: Simpler (casual re-explain), Visual (diagram / code-shape sketch / HTML), Joint, Precise (ASD-STE100 rewrite) |
+
+#### Agents
+
+| Agent | Description |
+|-------|-------------|
+| `codebase-locator` | Finds the files and folders for a feature or task |
+| `codebase-analyzer` | Explains how a specific component works, with `file:line` references |
+| `codebase-pattern-finder` | Finds similar implementations and usage examples to copy from |
+| `web-search-researcher` | Searches the web for current information |
+| `phase-running` | Runs one plan phase as a background sub-agent (uses the `phase-running` skill) |
 
 #### Hooks
 

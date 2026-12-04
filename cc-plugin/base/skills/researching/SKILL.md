@@ -15,7 +15,11 @@ You are conducting comprehensive research across the codebase to answer question
 
 A graceful shutdown kills background sub-agents and loses every finding they have not returned. Write each sub-agent's findings (source URL or file:line plus a verbatim quote) into the research doc as they arrive, and save a v1 doc after the first round. On a long task, prefer one narrow gap-filling sub-agent at a time over an early wide fan-out. For web sources use the WebSearch and WebFetch tools: scraped search-engine result pages return captcha walls from worker containers.
 
-File-review is on by default — invoke it on the research doc when ready (skip only if Autopilot).
+File-review depends on the autonomy mode:
+
+- Verbose: open `/file-review:file-review <path>` on the research doc when it is ready.
+- Critical: do not open it. Print the path. Add "Review in file-review" to the review offer in step 8.
+- Autopilot: do not open it.
 
 ## When to Use
 
@@ -98,7 +102,7 @@ A "yes" here is the explicit opt-in the Workflow tool requires. When the tool is
    **For nested researches:**
    - Spawn additional Tasks using `/research <topic>` for deep dives
 
-   **Executor routing:** if `desplega:delegate-work` is available, pick each sub-agent's model per its matrix instead of spawning on defaults — locate/pattern-find/digest work → Haiku, analysis → Sonnet.
+   **Executor routing:** if `desplega:delegate-work` is available, pick each sub-agent's model per its routing table instead of spawning on defaults — locate/pattern-find/digest work → Haiku, analysis → Sonnet.
 
    **If Workflow fan-out was opted in:** run steps 3–4 as one Workflow script instead — one `agent()` per research area (same agent split as above; `model`/`effort`/`agentType` opts per `desplega:delegate-work`), then a barrier before synthesis. Synthesis and the document write-up (step 5 onward) stay in the main session — the workflow returns findings, it never writes the research doc.
 
@@ -131,6 +135,7 @@ A "yes" here is the explicit opt-in the Workflow tool requires. When the tool is
 8. **Offer structured review:**
    - After presenting findings, offer: "Would you like me to run `/review` on this research document for a structured quality check?"
    - If yes, invoke the `desplega:reviewing` skill on the research document
+   - In Critical, also offer "Review in file-review". If the user picks it, open `/file-review:file-review <path>`
 
 9. **Handle follow-up questions:**
    - Append to the same research document
@@ -156,9 +161,7 @@ A "yes" here is the explicit opt-in the Workflow tool requires. When the tool is
 
 ## Review Integration
 
-File-review is on by default (unless Autopilot):
-- After creating the research document, invoke `/file-review:file-review <path>`
-- Process feedback with the `file-review:process-review` skill
+When file-review opens (see Working Agreement), process the comments with the `file-review:process-review` skill.
 
 ## Important Notes
 

@@ -25,7 +25,11 @@ You are implementing an approved technical plan, executing it phase by phase wit
 
 The autonomy mode (below) controls how often you check in. AskUserQuestion is always the mechanism.
 
-File-review is on by default — when significant changes land in a phase, invoke `/file-review:file-review <path>` for inline feedback (skip only if Autopilot).
+File-review depends on the autonomy mode:
+
+- Verbose: when significant changes land in a phase, open `/file-review:file-review <path>`.
+- Critical: do not open it. Put the changed paths in the phase report. Add "Review in file-review" to the options at the phase pause.
+- Autopilot: do not open it.
 
 ## When to Use
 
@@ -46,6 +50,8 @@ Adapt your behavior based on the autonomy mode:
 
 The autonomy mode is passed by the invoking command. If not specified, default to **Critical**.
 
+In Autopilot, after each phase, post one line: `Phase N/M done: <result>. Next: <name>.`
+
 ## Initial Setup Questions
 
 After establishing user preferences, use **AskUserQuestion** to gather implementation-specific details:
@@ -62,15 +68,10 @@ Then use **AskUserQuestion** with:
 
 ### 2. Commit Strategy
 
-Use **AskUserQuestion** with these options:
+Do not ask. Read `commit:` from the plan frontmatter:
 
-| Question | Options |
-|----------|---------|
-| "How would you like to handle commits during implementation?" | 1. Commit after each phase (Recommended for complex plans), 2. Commit at the end (Single commit for all changes), 3. Let me decide as I go |
-
-If "Commit after each phase" is selected:
-- After completing each phase's verification, create a commit with message: `[Phase N] <phase name>`
-- Use the plan's phase descriptions for commit messages
+- `per-phase`, or no `commit:` field: after each phase passes its verification, commit with the message `[Phase N] <phase name>`.
+- `manual`: do not commit. The user commits.
 
 ### 3. Code Review Mode
 
@@ -139,7 +140,11 @@ Each phase is executed via a background sub-agent running `desplega:phase-runnin
 
 The implementing skill is an **orchestrator** — it coordinates phases, handles human checkpoints, and manages cross-phase decisions, but delegates actual implementation work to phase-runner sub-agents.
 
-**Executor routing**: if the `desplega:delegate-work` skill is available, pick each phase's executor per its routing matrix instead of defaulting to a `phase-running` sub-agent — a phase may route to a Codex variant or a specific Claude model tier. Only the executor choice changes; everything else here (autonomy modes, checkpoints, plan bookkeeping, verification, commit strategy) stays unchanged.
+**Executor routing**: if the `desplega:delegate-work` skill is available, pick each phase's executor per its routing table instead of defaulting to a `phase-running` sub-agent — a phase may route to a Codex variant or a specific Claude model tier. Only the executor choice changes; everything else here (autonomy modes, checkpoints, plan bookkeeping, verification, commit strategy) stays unchanged.
+
+**Harness delegation**: when the harness has a delegation tool (for example T3 `delegate_task`), use it for an executor on another provider or in a separate checkout. Use the native `Agent` tool for a sub-agent on the same provider.
+
+**UI check**: when a phase changes a UI, open it in a browser before you report it done. Take a screenshot and look at it: text is readable, nothing overflows, items align, empty states exist. Put the screenshot path in the report.
 
 ### Pause for Human Verification (if not Autopilot or executing multiple phases)
 
@@ -191,6 +196,4 @@ Remember: You're implementing a solution, not just checking boxes. Keep the end 
 
 ## Review Integration
 
-File-review is on by default (unless Autopilot):
-- After significant code changes in each phase, invoke `/file-review:file-review <changed-file-path>` for inline human comments
-- Process feedback with the `file-review:process-review` skill before moving to the next phase
+When file-review opens (see Working Agreement), process the comments with the `file-review:process-review` skill before the next phase.

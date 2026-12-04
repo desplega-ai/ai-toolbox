@@ -61,6 +61,8 @@ Implement all changes described in the phase:
 3. Adapt to minor mismatches (file paths moved, code slightly different) without blocking
 4. For significant mismatches, report `blocked` with details
 
+When the phase changes a UI, open it in a browser before you report it done. Take a screenshot and look at it: text is readable, nothing overflows, items align, empty states exist. Put the screenshot path in the report.
+
 ### Step 4: Run Verification
 
 The phase's Success Criteria has three subsections. Handle each:

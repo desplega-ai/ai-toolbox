@@ -11,7 +11,10 @@ You are facilitating interactive exploration of ideas through Socratic Q&A. The 
 
 Brainstorming is interactive by design — Q&A is the whole point. Use `AskUserQuestion` for every prompt, **one question at a time** (see Step 3 for the loop). This skill intentionally does *not* follow the `desplega:ask-user` batching convention — Socratic exploration needs single, focused questions.
 
-File-review is on by default — invoke it on the brainstorm doc after synthesis.
+File-review depends on the autonomy mode:
+
+- Verbose: open `/file-review:file-review <path>` on the brainstorm doc after synthesis.
+- Critical: do not open it. Print the path. Add "Review in file-review" to the review offer in Step 5.
 
 ## When to Use
 
@@ -121,7 +124,7 @@ When exploration is complete (the frontier is empty, or the user signals done), 
 
 ### Step 5: Handoff Phase
 
-Before handoff, offer to run `/review` on the brainstorm document to identify unexplored areas.
+Before handoff, offer to run `/review` on the brainstorm document to identify unexplored areas. In Critical, also offer "Review in file-review". If the user picks it, open `/file-review:file-review <path>`.
 
 Then use **AskUserQuestion** with:
 
@@ -141,6 +144,4 @@ The brainstorm document is a living artifact during the session. It starts rough
 
 ## Review Integration
 
-File-review is on by default:
-- After synthesis, invoke `/file-review:file-review <path>` for inline human comments
-- Process feedback with the `file-review:process-review` skill
+When file-review opens (see Working Agreement), process the comments with the `file-review:process-review` skill.

@@ -11,6 +11,7 @@ A command that invokes the `desplega:learning` skill to manage institutional kno
 ## When Invoked
 
 1. **ALWAYS invoke the `desplega:learning` skill:**
+   - Read `${CLAUDE_PLUGIN_ROOT}/skills/learning/SKILL.md` and follow every step. Do not use the Skill tool for this. This command has the same name as the skill, so the Skill tool returns this text, not the skill file.
    - Pass the full argument string (subcommand + any additional args)
    - Let the skill handle routing, backend selection, and all flows
 

@@ -64,7 +64,7 @@ Common commands to verify the implementation locally:
 *(Only what truly needs a human — visual judgment, real-device perf, things the agent genuinely cannot reach.)*
 - [ ] [Human-only step]
 
-**Implementation Note**: After this phase, pause for manual confirmation. If commit-per-phase was requested, create commit after verification passes.
+**Implementation Note**: After this phase, pause for manual confirmation. If the plan frontmatter has `commit: per-phase`, commit after verification passes.
 
 ---
 

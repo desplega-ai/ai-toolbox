@@ -11,7 +11,11 @@ You are performing a structured critique of a document (research, plan, or brain
 
 **All user-facing questions go through `AskUserQuestion`** (when not Autopilot) — see `desplega:ask-user` for conventions. Never ask in chat as plain bullets.
 
-File-review is on by default — invoke it after the automated review (skip only if Autopilot).
+File-review depends on the autonomy mode:
+
+- Verbose: open `/file-review:file-review <path>` after the automated review.
+- Critical: do not open it. Print the path. Add "Review in file-review" to the Step 7 menu.
+- Autopilot: do not open it.
 
 ### Output Mode
 
@@ -182,7 +186,7 @@ Based on output mode preference:
 
 After the review is complete, determine the document type (from frontmatter, file path, or content) and propose the appropriate next step.
 
-Use **AskUserQuestion** with context-dependent options:
+Use **AskUserQuestion** with context-dependent options. In Critical, add "Review in file-review" to each menu below.
 
 **If reviewing a brainstorm document:**
 
@@ -220,6 +224,4 @@ Use **AskUserQuestion** with context-dependent options:
 
 ## Review Integration
 
-File-review is on by default (unless Autopilot):
-- After the automated review, invoke `/file-review:file-review <path>` for inline human comments
-- Process feedback with the `file-review:process-review` skill
+When file-review opens (see Working Agreement), process the comments with the `file-review:process-review` skill.

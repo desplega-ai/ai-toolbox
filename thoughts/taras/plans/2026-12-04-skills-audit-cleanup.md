@@ -400,20 +400,20 @@ Update every model name (`:8,36-55,78,91,120`). Set the `codex-exec.sh` default 
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] No old model names: `! grep -rnE "fable-5\.1|Fable 5\.1|gpt-6\.1-sol|gpt-6-astra\b" cc-plugin/base/skills/delegate-work`
-- [ ] Script default: `grep -q 'gpt-6.2-sol' cc-plugin/base/skills/delegate-work/scripts/codex-exec.sh && bash -n cc-plugin/base/skills/delegate-work/scripts/codex-exec.sh`
-- [ ] Model slugs exist: `python3 -c "import json,os;s=json.dumps(json.load(open(os.path.expanduser('~/.codex/models_cache.json'))));assert 'gpt-6.2-sol' in s and 'gpt-6.2-astra' in s"`
-- [ ] Commit question is gone: `! grep -rnE "commit after each phase once manual|How would you like to handle commits" cc-plugin/base/skills`
-- [ ] Autonomy question is gone: `! grep -rn "How much should I check in" cc-plugin/base/commands`
-- [ ] comms timeout: `grep -q "7200000" cc-plugin/base/skills/comms/SKILL.md && ! grep -q "600000" cc-plugin/base/skills/comms/SKILL.md`
-- [ ] Skill count: `test "$(ls cc-plugin/base/skills | wc -l | tr -d ' ')" = 17` (16 after Phase 1, plus `spike` and `handoff`, minus `tackle-gh-comments`)
-- [ ] Version: `grep -q '"version": "3.3.0"' cc-plugin/base/.claude-plugin/plugin.json`
-- [ ] All earlier checks still pass: the Phase 1 reference grep, `python3 -m unittest discover -s cc-plugin/base/hooks -p 'test_*.py'`, `bun test cc-plugin/base/skills/babysit-pr/scripts/`
+- [x] No old model names: `! grep -rnE "fable-5\.1|Fable 5\.1|gpt-6\.1-sol|gpt-6-astra\b" cc-plugin/base/skills/delegate-work`
+- [x] Script default: `grep -q 'gpt-6.2-sol' cc-plugin/base/skills/delegate-work/scripts/codex-exec.sh && bash -n cc-plugin/base/skills/delegate-work/scripts/codex-exec.sh`
+- [x] Model slugs exist: `python3 -c "import json,os;s=json.dumps(json.load(open(os.path.expanduser('~/.codex/models_cache.json'))));assert 'gpt-6.2-sol' in s and 'gpt-6.2-astra' in s"`
+- [x] Commit question is gone: `! grep -rnE "commit after each phase once manual|How would you like to handle commits" cc-plugin/base/skills`
+- [x] Autonomy question is gone: `! grep -rn "How much should I check in" cc-plugin/base/commands`
+- [x] comms timeout: `grep -q "7200000" cc-plugin/base/skills/comms/SKILL.md && ! grep -q "600000" cc-plugin/base/skills/comms/SKILL.md`
+- [x] Skill count: `test "$(ls cc-plugin/base/skills | wc -l | tr -d ' ')" = 17` (16 after Phase 1, plus `spike` and `handoff`, minus `tackle-gh-comments`)
+- [x] Version: `grep -q '"version": "3.3.0"' cc-plugin/base/.claude-plugin/plugin.json`
+- [x] All earlier checks still pass: the Phase 1 reference grep, `python3 -m unittest discover -s cc-plugin/base/hooks -p 'test_*.py'`, `bun test cc-plugin/base/skills/babysit-pr/scripts/`
 
 #### Automated QA:
-- [ ] `claude --plugin-dir cc-plugin/base -p "/desplega:create-plan add a --version flag to cc-notch. Stop after your first question to me and print it."` The first question is not about autonomy and not about commits.
-- [ ] `claude --plugin-dir cc-plugin/base -p "/desplega:one-shot rename a config key across 5 phases in two subsystems. Only tell me whether you continue or stop, and why."` It continues with a one-line warning.
-- [ ] A reader sub-agent (Haiku) checks `cc-plugin/base/README.md` against `ls cc-plugin/base/skills cc-plugin/base/commands cc-plugin/base/agents`: every row has a file and every file has a row.
+- [x] `claude --plugin-dir cc-plugin/base -p "/desplega:create-plan add a --version flag to cc-notch. Stop after your first question to me and print it."` The first question is not about autonomy and not about commits.
+- [x] `claude --plugin-dir cc-plugin/base -p "/desplega:one-shot rename a config key across 5 phases in two subsystems. Only tell me whether you continue or stop, and why."` It continues with a one-line warning.
+- [x] A reader sub-agent (Haiku) checks `cc-plugin/base/README.md` against `ls cc-plugin/base/skills cc-plugin/base/commands cc-plugin/base/agents`: every row has a file and every file has a row.
 
 #### Manual Verification:
 - [ ] Taras reads the routing table in the PR and confirms it.

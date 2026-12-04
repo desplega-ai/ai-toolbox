@@ -14,14 +14,7 @@ A thin wrapper that invokes the `desplega:researching` skill with autonomy contr
 1. **Parse autonomy mode from arguments:**
    - Check for `--autonomy=autopilot|critical|verbose` flag
    - If document frontmatter has `autonomy:` field, use that as default
-   - Otherwise, ask the user via AskUserQuestion:
-
-   ```
-   How much should I check in with you during this research?
-   - Autopilot: Work independently, only present final results
-   - Critical questions (Recommended): Ask only when blocked or for major decisions
-   - Verbose: Check in frequently, validate approach at each step
-   ```
+   - Otherwise, use Critical. Do not ask.
 
 2. **ALWAYS invoke the `desplega:researching` skill:**
    - Pass the research query (everything after the flag)

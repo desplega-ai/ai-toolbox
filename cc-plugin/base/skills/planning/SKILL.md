@@ -17,16 +17,17 @@ You create detailed implementation plans through an interactive, iterative proce
    | **Critical** (Default) | After each research step, ask clarifying questions before drafting; surface design options at decision points |
    | **Verbose** | Check in at every sub-step: validate understanding, confirm scope, surface unknowns, confirm before each phase |
 
-2. **Commit preference & orchestration** — unless Autopilot, ask once via `AskUserQuestion` (bundle both questions in one call; drop the second when the `Workflow` tool is not available in the session):
+2. **Commits**: do not ask. Write `commit: per-phase` in the plan frontmatter. With `--no-commit`, write `commit: manual`.
+
+3. **Orchestration**: unless Autopilot, ask once via `AskUserQuestion`. Skip the question when the `Workflow` tool is not available in the session:
 
    | Question | Options |
    |----------|---------|
-   | "Create a commit after each phase once manual verification passes?" | 1. Yes (Recommended), 2. No, I'll handle commits |
    | "Run the research fan-out as Workflow scripts? (more parallel agents, higher token use)" | 1. Yes — Workflow fan-out, 2. No — plain sub-agents (Default) |
 
-   A "yes" on the second question is the explicit opt-in the Workflow tool requires. In Autopilot (no questions asked), default to plain sub-agents.
+   A "yes" is the explicit opt-in the Workflow tool requires. In Autopilot (no questions asked), default to plain sub-agents.
 
-3. **Prior learnings** — **OPTIONAL SUB-SKILL:** if `~/.agentic-learnings.json` exists, run `/learning recall <topic>` first.
+4. **Prior learnings** — **OPTIONAL SUB-SKILL:** if `~/.agentic-learnings.json` exists, run `/learning recall <topic>` first.
 
 ## The 10 Rules
 
@@ -34,7 +35,7 @@ You create detailed implementation plans through an interactive, iterative proce
 
 2. **Sub-agent everything heavy** — file reads, research, validation. Default to `run_in_background: true`. Keep raw tool output out of the main session.
    *Sub-agent menu*: `codebase-locator` (find files), `codebase-analyzer` (understand current implementation), `codebase-pattern-finder` (find similar features), `context7` MCP (library/framework specifics), `Explore` or `general-purpose` (read mentioned files).
-   *Executor routing*: if `desplega:delegate-work` is available, pick each sub-agent's model per its matrix (locate → Haiku, analyze → Sonnet) instead of spawning on defaults. If Workflow fan-out was opted in during Setup, run each section's research fan-out as a Workflow script (`model`/`effort`/`agentType` opts per the same matrix) — the plan drafting itself always stays in the main session.
+   *Executor routing*: if `desplega:delegate-work` is available, pick each sub-agent's model per its routing table (locate → Haiku, analyze → Sonnet) instead of spawning on defaults. If Workflow fan-out was opted in during Setup, run each section's research fan-out as a Workflow script (`model`/`effort`/`agentType` opts per the same table) — the plan drafting itself always stays in the main session.
 
 3. **Ask via `AskUserQuestion`** — see `desplega:ask-user` for conventions. Never ask in chat as plain bullets.
 
@@ -51,20 +52,20 @@ You create detailed implementation plans through an interactive, iterative proce
 9. **Validate structure with a Haiku sub-agent** before showing the plan (`general-purpose` with `model: haiku`). Verify: every phase has all three Success Criteria subsections, all items use `- [ ]`, automated checks are runnable commands, referenced paths exist. Apply fixes *before* reveal.
 
 10. **Hand off to a fresh session — never implement here.** Close-out sequence:
-    1. Open `/file-review:file-review <plan-path>` (unless Autopilot); iterate on comments.
+    1. File-review: in Verbose, open `/file-review:file-review <plan-path>` and iterate on the comments. In Critical, do not open it: print the plan path and add "Review in file-review" to the menu in step 4. In Autopilot, do not open it.
     2. Optionally invoke `desplega:reviewing` for gap analysis (offer via `AskUserQuestion`).
     3. **OPTIONAL SUB-SKILL:** if significant insights emerged, capture via `/learning capture`.
     4. Ask the user via `AskUserQuestion`:
 
        | Question | Options |
        |----------|---------|
-       | "Plan ready. What's next?" | 1. Implement in a fresh session, 2. Run `/review` first, 3. Done for now (park the plan) |
+       | "Plan ready. What's next?" | 1. Implement in a fresh session, 2. Run `/review` first, 3. Done for now (park the plan), 4. Review in file-review (Critical only) |
 
     5. If the answer is "Implement in a fresh session", use the `desplega:handoff` skill to give the prompt for the new session. A fresh session keeps the implementation context clean.
 
 ## Commit Integration
 
-If commit-per-phase was enabled in Setup:
+If the plan frontmatter has `commit: per-phase`:
 - After each phase's manual verification passes, commit with format `[phase N] <brief description>`.
 - Only commit after explicit confirmation that manual verification passed.
 - Otherwise, skip — the user handles commits.

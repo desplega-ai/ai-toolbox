@@ -3,14 +3,14 @@
 # codex-exec.sh — invoke `codex exec` (non-interactive) for delegated
 # implementation, review and judge work. This is the SINGLE SOURCE OF TRUTH
 # for the invocation flags. The delegate-work skill calls only this script; its
-# routing matrix decides WHICH gpt-6 variant (-m) and effort (-e) each task gets:
-#   gpt-6-luna  = trivial/mechanical   gpt-6.1-sol = default (medium) to hard (high/xhigh)
-#   gpt-6-astra = escalation only      effort: medium|high|xhigh|max (never ultra)
+# routing table decides WHICH gpt-6 variant (-m) and effort (-e) each task gets:
+#   gpt-6-luna    = trivial/mechanical   gpt-6.2-sol = default (medium), hard slices (xhigh)
+#   gpt-6.2-astra = reviews (high)       effort: medium|high|xhigh|max (never ultra)
 #
 # Usage:
 #   codex-exec.sh [-m <model>] [-e <effort>] -C <workdir> -o <last-message-file> [-l <log-file>] [-i <image>]... "PROMPT"
 #   printf '%s' "$PROMPT" | codex-exec.sh -C <workdir> -o <file>     # prompt via stdin (preferred)
-#   CODEX_SANDBOX=read-only codex-exec.sh -m gpt-6-astra -e xhigh -C <dir> \
+#   CODEX_SANDBOX=read-only codex-exec.sh -m gpt-6.2-astra -e high -C <dir> \
 #     -i <a.png> -i <b.png> -o <file> < prompt.md                    # judge or review, any dir
 #
 # Notes:
@@ -39,8 +39,8 @@
 # nothing inside a git repo.
 #
 # Env overrides (flags -m/-e take precedence):
-#   CODEX_MODEL   default: gpt-6.1-sol          gpt-6.1-sol | gpt-6-astra | gpt-6-luna
-#   CODEX_EFFORT  default: high                 reasoning effort (never "fast"/low)
+#   CODEX_MODEL   default: gpt-6.2-sol          gpt-6.2-sol | gpt-6.2-astra | gpt-6-luna
+#   CODEX_EFFORT  default: medium               reasoning effort (never "fast"/low)
 #   CODEX_SANDBOX default: workspace-write      read-only | workspace-write | danger-full-access
 #   CODEX_BYPASS  set to 1 to use --dangerously-bypass-approvals-and-sandbox
 #                 (fully unsandboxed — opt in only when a phase must write
@@ -69,8 +69,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-MODEL="${MODEL_FLAG:-${CODEX_MODEL:-gpt-6.1-sol}}"
-EFFORT="${EFFORT_FLAG:-${CODEX_EFFORT:-high}}"
+MODEL="${MODEL_FLAG:-${CODEX_MODEL:-gpt-6.2-sol}}"
+EFFORT="${EFFORT_FLAG:-${CODEX_EFFORT:-medium}}"
 SANDBOX="${CODEX_SANDBOX:-workspace-write}"
 
 # Images go first. codex's -i takes many values, so it would also take a
