@@ -22,14 +22,14 @@ Ask only for the missing items, in one `AskUserQuestion` call (see `desplega:ask
 
 An option is one candidate answer. Make one worktree for each option that needs its own code. One benchmark script that compares all options needs one worktree.
 
-Start each worktree from the latest main:
+Run the commands from the root of the main tree (`git rev-parse --show-toplevel`). Start each worktree from the latest main:
 
 ```bash
 git fetch origin
 git worktree add -b spike/<slug> ../<repo>-spike-<slug> origin/main
 ```
 
-If `origin/main` does not exist (for example, the repo has no `origin` remote), use the branch that is checked out in the main tree as the base.
+If `origin/main` does not exist (for example, the repo has no `origin` remote), use the branch that is checked out in the main tree as the base. If the branch or the path exists already, add a number to the slug (`<slug>-2`). Do not reuse or force them.
 
 If the harness has a worktree tool or a delegation tool, use it. Run each option in a background sub-agent. Run the options in parallel. Pick the executor for each option with `desplega:delegate-work`.
 
@@ -79,7 +79,7 @@ Then give a short summary in chat, with the paths to open.
 
 ## Step 5: End
 
-Write the report before this step. Ask one `AskUserQuestion`. If the request already gives the choice, do not ask.
+Write the report before this step. Ask one `AskUserQuestion`. If the request already gives the choice, do not ask. If the user said not to ask, use Drop.
 
 | Question | Options |
 |----------|---------|
@@ -90,8 +90,9 @@ For option 1, give the `/desplega:create-plan` or `/desplega:one-shot` command w
 Then remove the spike resources:
 
 1. In all cases, stop the dev servers and delete the infra.
-2. Remove each spike worktree and its branch (`git worktree remove`, `git branch -D`). Do not do this for option 2 or option 3.
-3. Write the final state of each resource in the Resources section of the report. Do not delete the report.
+2. Copy each file in the Keep section into `thoughts/<username|shared>/spikes/assets/<slug>/`. Change its path in the report.
+3. Remove each spike worktree and its branch (`git worktree remove`, `git branch -D`). Do not do this for option 2 or option 3. Use `--force` only after step 2.
+4. Update the Resources section of the report with the final state of each resource. Do not delete the report.
 
 ## Rules
 
