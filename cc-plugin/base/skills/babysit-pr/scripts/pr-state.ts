@@ -22,7 +22,7 @@ import {
   fetchFindings,
   type Args,
   type ReviewThread,
-} from "../../tackle-gh-comments/scripts/gh-pr-comments.ts";
+} from "./gh-pr-comments.ts";
 
 type Context = Awaited<ReturnType<typeof context>>;
 type Actor = {

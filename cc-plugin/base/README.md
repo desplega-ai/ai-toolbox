@@ -1,6 +1,6 @@
 # Agentic Coding 101 with Claude Code
 
-> A Claude Code plugin markteplace to help you start applying effective agentic coding patterns in your projects.
+> A Claude Code plugin marketplace to help you start applying effective agentic coding patterns in your projects.
 
 ## Motivation
 
@@ -16,7 +16,7 @@ The set of plugins offered here aim to help reducing the effect of a bad prompt,
 
 On the other hand, leaving CC running for long periods of times yield to high context usage, unwanted compactifications and overall needle in a haystack situations. For that, the process mentioned above in which we break down the development in smaller steps helps a lot to control that.
 
-Also, as a general rule, _emprical research_ has shown that having context usage above 40% tends to yield bad results by default (see DEX videos below for more details).
+In practice, results get worse as the context fills up (see the DEX videos below). The context hook of this plugin gives notes at 50% and 75% of the window, and asks one question at 80%.
 
 Here's an [article that I wrote regarding context engineering](https://www.tarasyarema.com/blog/agent-context-engineering).
 
@@ -24,7 +24,7 @@ Here's an [article that I wrote regarding context engineering](https://www.taras
 
 Finally, some of the keys of the proposed agentic coding patterns described in these plugins are to forcefully insert human in the loop at key points of the development process. 
 
-This is important, as some of the patterns described here go "against" one-shotting your solutions, but rather do an iterative "gradien descent" approach to get to the desired solution.
+This is important, as some of the patterns described here go "against" one-shotting your solutions, but rather do an iterative "gradient descent" approach to get to the desired solution.
 
 ## How does it work?
 
@@ -60,128 +60,110 @@ Tag scheme: `cc-desplega-<semver>`. Current pinnable tags:
 
 | Tag | Notes |
 |-----|-------|
-| `cc-desplega-2.0.0` | Latest tag. Shape D planning, three Success Criteria buckets, v-skills (DAG plans), step-running. |
+| `cc-desplega-2.0.0` | Latest tag. Shape D planning, three Success Criteria buckets, v-skills (DAG plans), step-running (the last two removed in 3.0.0). |
 | `cc-desplega-1.13.0` | Last 1.x release. Pin here if you want pre-v2 behavior. |
 
-Current version on `main` is `2.1.0` — adds the `delegate-work` skill (executor routing policy: which model/Codex variant each delegated task gets).
+Current version on `main` is `3.3.0`.
+
+**v3.3.0**: New `handoff` skill: one prompt per topic for a new session. It replaces the old handoff agent and its continue command. `babysit-pr` now holds the review sweep and has `--once`. The separate PR-comments skill and command are removed. `babysit-pr` also opens a missing PR and cleans up after the merge. New `/land` command (`babysit-pr --merge`). `delegate-work` routes to Codex `gpt-6.2-sol`, `gpt-6.2-astra`, and Fable 5.2, and uses a harness delegation tool when one exists. `create-plan` and `research` do not ask for the autonomy mode (default Critical). `planning` and `implementing` do not ask about commits (plan frontmatter `commit:`, default `per-phase`). file-review opens by default only in Verbose. `one-shot` warns and continues past its scope. The commands `spike`, `handoff`, `babysit-pr`, `one-shot`, `comms`, and `learning` are removed: their skills run directly as `/desplega:<skill>`. `/land` invokes the `babysit-pr` skill with `--merge`. The command files, hooks, and PR skills are shorter. `spike` copies the Keep files to `spikes/assets/` only when it removes the spike worktree.
+
+**v3.2.0**: New `spike` skill and `/spike` command. A spike answers one question in an isolated worktree, writes a report to `thoughts/<user>/spikes/`, and ends with promote, iterate, or drop. Brainstorming, research, and planning offer a spike as a next step.
+
+**v3.1.0**: The context hook gives silent notes at 50% and 75% of the window and asks one question at 80%. The same thresholds apply to every window size. The `Stop` hook (`stop_confirm.py`) is removed. The hook never blocks a stop.
+
+**v3.0 breaking changes** (pin to `cc-desplega-2.0.0` if you still need a removed skill or command):
+
+- Removed skills: `tdd-planning`, `verifying`, `script-builder`, `design-docs`, `qa`, `questioning`, `improve-agents-md`, `v-planning`, `v-implementing`, `step-running`.
+- Removed commands: `create-tdd-plan`, `verify-plan`, `script-builder`, `qa`, `question`, `improve-agents-md`, `v-plan`, `v-implement`, `commit`, `run-phase`, `bu-auto-instrument`.
+- The `feedback` skill now lives in this plugin. The marketplace no longer offers the `agent-swarm`, `wts`, `brain`, `remarkable`, `teams`, `oapi`, and `radical-candor` plugins.
+- Plans have no `### QA Spec (optional):` block. `implementing` ends with one end-to-end evidence run instead of a `verify-plan` offer.
 
 **v2.0 breaking changes** (released — pin to `cc-desplega-1.13.0` if your workflow depends on v1 contracts):
 
 - `planning` skill restructured around "Setup + 10 Rules" (Shape D); old "Process Steps" headings are gone.
 - Plan templates use three Success Criteria buckets: **Automated Verification** + **Automated QA** + **Manual Verification** (was two).
-- `### QA Spec (optional):` block now links to an external `desplega:qa` doc — inline test scenarios moved out.
+- `### QA Spec (optional):` block now links to an external QA doc (`qa` skill, removed in 3.0.0). Inline test scenarios moved out.
 - New `desplega:ask-user` skill consolidates `AskUserQuestion` conventions; other skills point at it instead of duplicating boilerplate.
 - File-review is always-on by default (was a per-run preference question).
 - New skills: `v-planning` / `v-implementing` (DAG plans for parallel execution) + `step-running` (atomic step sub-agent).
-- Consumer-skill API changes: `phase-running` reports three buckets; `implementing` handles `QA Doc: <path>` by invoking `desplega:qa`.
+- Consumer-skill API changes: `phase-running` reports three buckets; `implementing` handles `QA Doc: <path>` by invoking the `qa` skill (removed in 3.0.0).
 
 ### What's inside?
 
 Inside you will find:
 
-- [commands](./commands) - Entrypoint commands, the important part
+- [commands](./commands) - Entrypoint commands for the workflow stages
 - [agents](./agents) - Sub-agents to be used by the commands
 - [skills](./skills)
 - [hooks](./hooks) - Lifecycle hooks (context-window pressure warnings, `thoughts/` validation, plan-checkbox tracking)
 
 #### Commands
 
+A command is an entry point with its own flags. Each command invokes one skill.
+
 | Command | Description |
 |---------|-------------|
-| `research` | Document codebase as-is with thoughts directory |
-| `create-plan` | Create detailed implementation plans through research and iteration |
-| `create-tdd-plan` | Create TDD implementation plans with Red-Green-Commit cycles |
-| `implement-plan` | Execute approved plans phase by phase |
-| `v-plan` | Create DAG-structured plans for parallel execution |
-| `v-implement` | Implement a DAG plan by fanning out parallel sub-agents |
-| `brainstorm` | Interactive Socratic Q&A exploration of ideas |
-| `question` | One-shot question answering using the research process |
-| `one-shot` | Plan and implement a small task in one session with a lightweight yolo plan |
-| `review` | Structured critique of research, plan, and brainstorm documents |
-| `verify-plan` | Post-implementation plan verification and audit |
-| `qa` | Functional validation with test evidence and QA reports |
-| `run-phase` | Execute a single plan phase as a background sub-agent |
-| `commit` | Create git commits for session changes |
-| `continue-handoff` | Continue work from a saved handoff file |
-| `learning` | Capture, search, and promote institutional learnings across projects |
-| `improve-agents-md` | Improve or bootstrap an AGENTS.md / CLAUDE.md with `<important if>` blocks |
-| `bu-auto-instrument` | Auto-instrument Business-Use SDK tracking |
-| `script-builder` | Generate durable validation scripts from testing intent |
-| `comms` | Re-express the last reply or current topic so it lands: simpler, visual, joint, or precise STE rewrite |
-| `tackle-gh-comments` | One sweep over a PR's review threads and findings: verify, fix, reply, resolve, push |
-| `babysit-pr` | Keep a PR moving until it is clean on its head commit |
+| `research` | Document codebase as-is with thoughts directory (`researching` skill) |
+| `create-plan` | Create detailed implementation plans through research and iteration (`planning` skill) |
+| `implement-plan` | Execute approved plans phase by phase (`implementing` skill) |
+| `brainstorm` | Interactive Socratic Q&A exploration of ideas (`brainstorming` skill) |
+| `review` | Structured critique of research, plan, and brainstorm documents (`reviewing` skill) |
+| `land` | `babysit-pr --merge`: merge (or join the merge queue), then clean up the worktree and branch |
 
 #### Skills
+
+Invoke a skill as `/desplega:<skill> [arguments]`, for example `/desplega:spike can X read Y?` or `/desplega:babysit-pr 1044 --once`. Claude also invokes a skill when the request matches its description.
 
 | Skill | Description |
 |-------|-------------|
 | `researching` | Comprehensive codebase research with parallel sub-agents |
 | `planning` | Interactive plan creation with research and iteration |
-| `tdd-planning` | TDD-focused planning with Red-Green-Commit cycles |
 | `implementing` | Phase-by-phase plan execution with verification |
-| `v-planning` | DAG-structured plan directories of independent, QA-able vertical slices |
-| `v-implementing` | Topologically schedules DAG steps and fans them out as parallel sub-agents |
-| `step-running` | Atomic DAG-step execution as background sub-agent (sibling of `phase-running`) |
-| `delegate-work` | Executor routing policy — picks the model (Claude tier or Codex variant) for every delegated task, with worktree/exec mechanics via `codex-exec.sh` |
+| `delegate-work` | Executor routing policy: picks the model (Claude tier or Codex variant) for every delegated task, with worktree/exec mechanics via `codex-exec.sh` |
 | `brainstorming` | Socratic Q&A exploration producing pre-PRD documents |
-| `questioning` | One-shot Q&A using the research process, no document generated |
-| `one-shot` | Small-scope plan+implement in one session, tracked in a `plans-yolo/` file; escalates to `create-plan` past ~3 phases or one subsystem |
-| `design-docs` | Living per-system design docs (`design-docs/<system-slug>.md`) — Glossary, testable Invariants (normative for review), Boundaries, Decision/Amendment logs |
+| `one-shot` | Small-scope plan+implement in one session, tracked in a `plans-yolo/` file. Past ~3 phases or one subsystem it warns in one line and continues |
+| `spike` | Time-boxed experiment in an isolated worktree: a `spikes/` report with a verdict, then promote, iterate, or drop |
 | `reviewing` | Structured critique with severity categorization |
-| `verifying` | Post-implementation audit against plan |
-| `qa` | Functional validation capturing evidence into `thoughts/*/qa/` |
 | `phase-running` | Atomic phase execution as background sub-agent |
 | `learning` | Compounding knowledge via tiered backends (local/qmd/agent-fs) |
-| `script-builder` | Generate TS/Python/Bash validation scripts with PASS/FAIL + /tmp log convention |
-| `engineering-standards` | The senior-engineer simplicity bar — named tests (deletion, two-adapters, …), smell table, `runbooks/` convention, Pushback protocol |
+| `engineering-standards` | The senior-engineer simplicity bar: named tests (deletion, two-adapters, …), smell table, `runbooks/` convention, Pushback protocol |
 | `code-reviewing` | Two-axis diff review (Standards vs Spec) via fresh parallel sub-agents, reported separately |
-| `tackle-gh-comments` | Work through every PR review thread and finding outside threads: verify, fix, reply, resolve, push |
-| `babysit-pr` | Round loop on a PR: fix CI, handle findings, rebase, re-trigger discovered reviewers, wait in the background, stop when clean on head |
-| `feedback` | Radically Candid feedback (bundled from the radical-candor plugin) |
+| `babysit-pr` | Round loop on a PR: open it if needed, fix CI, run the review sweep (`review-sweep.md`), rebase, re-trigger discovered reviewers, wait in the background, stop when clean on head. `--once` runs one round. `--merge` merges and cleans up |
+| `handoff` | One self-contained prompt per topic for a new session. Long state goes to `thoughts/<user>/handoffs/` |
+| `feedback` | Radically Candid feedback, based on Kim Scott's framework |
 | `ask-user` | Shared conventions for `AskUserQuestion` prompts across the other skills |
-| `improve-agents-md` | Improve or bootstrap an AGENTS.md / CLAUDE.md with `<important if>` blocks |
 | `comms` | Four re-expression modes: Simpler (casual re-explain), Visual (diagram / code-shape sketch / HTML), Joint, Precise (ASD-STE100 rewrite) |
+
+#### Agents
+
+| Agent | Description |
+|-------|-------------|
+| `codebase-locator` | Finds the files and folders for a feature or task |
+| `codebase-analyzer` | Explains how a specific component works, with `file:line` references |
+| `codebase-pattern-finder` | Finds similar implementations and usage examples to copy from |
+| `web-search-researcher` | Searches the web for current information |
+| `phase-running` | Runs one plan phase as a background sub-agent (uses the `phase-running` skill) |
 
 #### Hooks
 
 The plugin also registers a few lifecycle hooks (see [`hooks/`](./hooks) and the `hooks` block in [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json)):
 
-- **Context-window pressure warnings** (`context_warn.py` on `UserPromptSubmit`, `stop_confirm.py` on `Stop`) — the enforcement arm of "Problem 2" above. As the session fills up they nudge you to **offload to sub-agents, persist progress to `thoughts/`, and avoid `/compact`** (so those files keep their value); at high pressure they pause the session so you can hand off to a fresh one instead of grinding on in a degraded context.
-- **`thoughts/` validation** (`validate-thoughts.py` on `Write|Edit`) — keeps thoughts-directory writes well-formed.
-- **Plan checkbox tracking** (`plan_checkbox_*.py`) — keeps plan progress in sync during `implement`.
+- **Context-window pressure notes** (`context_warn.py` on `UserPromptSubmit`). This is the enforcement arm of "Problem 2" above. At 50% and 75% of the window, the hook gives Claude a silent note. Claude does not interrupt the current step. At the next boundary (a commit, an open PR, or a new unrelated topic), Claude counts the unrelated topics in the session. With 2 or more topics, Claude lists them and gives one prompt per topic for a new session (`desplega:handoff`). With 1 topic, Claude adds one usage line and continues. At 80%, Claude asks you one question at the next boundary: move to a new session, continue, or continue and do not ask again. The hook never blocks a stop.
+- **`thoughts/` validation** (`validate-thoughts.py` on `Write|Edit`): keeps thoughts-directory writes well-formed.
+- **Plan checkbox tracking** (`plan_checkbox_*.py`): keeps plan progress in sync during `implement`.
 
-**Window detection.** The warnings scale to the model's real context window. Large-window models (Opus 4.6+, Sonnet 4.x, every 5.x family including Haiku 5.5) are treated as **1M**; Haiku 4.x, Opus 4.5 and older, and non-Claude models as **200k**. Claude Code strips the `[1m]` variant from everything it writes to disk, so detection layers model family + env signals + observed peak usage (>200k proves a 1M window) — see comments in [`hooks/context_state.py`](./hooks/context_state.py).
+**Window detection.** The warnings scale to the model's real context window. Large-window models (Opus 4.6+, Sonnet 4.x, every 5.x family including Haiku 5.5) are treated as **1M**. Haiku 4.x, Opus 4.5 and older, and non-Claude models as **200k**. Claude Code strips the `[1m]` variant from everything it writes to disk, so detection layers model family + env signals + observed peak usage (>200k proves a 1M window). See the comments in [`hooks/context_state.py`](./hooks/context_state.py).
 
-**Thresholds — level × window**
+**Thresholds.** One rule applies to every window size. Each level fires **once per upward crossing** (throttled per session).
 
-*1M window* (Opus 4.6+ / Sonnet 4.x / all 5.x — absolute token cutoffs):
+| Level | % of window | Tokens on 1M | Tokens on 200k | What the hook does |
+|-------|-------------|--------------|----------------|--------------------|
+| `ok` | < 50% | 0 to 500k | 0 to 100k | silent |
+| `note` | 50 to 75% | 500k to 750k | 100k to 150k | silent note: at the next boundary, count the unrelated topics. With 2 or more, give one prompt per topic for a new session |
+| `note2` | 75 to 80% | 750k to 800k | 150k to 160k | the same note again |
+| `ask` | >= 80% | 800k+ | 160k+ | one `AskUserQuestion` at the next boundary: move to a new session / continue / continue and do not ask again |
 
-| Level | Tokens | % of 1M |
-|-------|--------|---------|
-| `ok` | 0 – 200k | ≤ 20% |
-| `warn` | 200k – 350k | 20 – 35% |
-| `severe` | 350k – 500k | 35 – 50% |
-| `yolo` | 500k+ | > 50% |
-
-*200k window* (Haiku 4.x / Opus 4.5 & older / non-Claude — percentage-based):
-
-| Level | % of window | Tokens |
-|-------|-------------|--------|
-| `ok` | < 40% | 0 – 80k |
-| `warn` | 40 – 60% | 80k – 120k |
-| `severe` | > 60% | 120k+ |
-| `yolo` | — | _not reachable_ |
-
-**What each level does**
-
-| Level | `UserPromptSubmit` (nudge) | `Stop` |
-|-------|----------------------------|--------|
-| `ok` | silent | allow |
-| `warn` | heads-up: start offloading — sub-agents for research, persist to `thoughts/`, avoid `/compact` | allow |
-| `severe` | "stop next non-readonly action" + `AskUserQuestion`: continue / hand off / yolo | **blocks** until you choose |
-| `yolo` _(1M only)_ | strongly advises handing off to a fresh session | **blocks** |
-
-Each level fires **once per upward crossing** (throttled per session). If you explicitly opt into "yolo this session", `severe`/`yolo` degrade to a silent one-line usage note — no pause. The `40%` warn threshold on the 200k window is deliberately the same "~40% context" line called out in Problem 2.
+If you pick "continue and do not ask again", Claude writes a `yolo` flag to the session state file. After that, the hook shows only a one-line usage note.
 
 #### Workflow
 
@@ -190,61 +172,51 @@ The complete workflow chain:
 ```mermaid
 flowchart LR
     B[brainstorm]:::stage
-    Q[question]:::aux
     R[research]:::stage
-    P["plan<br/><i>or create-tdd-plan</i>"]:::stage
-    I[implement]:::stage
-    PR[run-phase]:::aux
-    V[verify-plan]:::stage
-    QA[qa]:::parallel
-    SB[script-builder]:::aux
+    P[create-plan]:::stage
+    OS["one-shot<br/><i>small scope</i>"]:::stage
+    SP["spike<br/><i>one question</i>"]:::aux
+    I[implement-plan]:::stage
+    PR[phase-running]:::aux
+    BP[babysit-pr]:::stage
     L[learning]:::aux
     RV[review]:::aux
-    OS["one-shot<br/><i>small scope</i>"]:::aux
-    DD[design-docs]:::parallel
 
     B -.->|clear context| R
     R -.->|clear context| P
     P -.->|clear context| I
-    I -.->|clear context| V
 
-    B --> Q --> R
+    B --> R
     R --> P
+    R --> OS
     P --> I
     I --> PR --> I
-    I --> V
-
-    P -.-> QA
-    I -.-> QA
-    QA -.->|findings| P
-
-    I --- SB
-    V -.->|revise| P
-    RV -.->|critique| P
+    I --> BP
+    OS --> BP
 
     P -.->|downscope| OS
     OS -.->|escalate| P
-    DD -.->|read-and-abide| R
-    DD -.->|read-and-abide| P
-    DD -.->|read-and-abide| OS
+    RV -.->|critique| P
+    B --> SP
+    R --> SP
+    P -.->|open fact| SP
+    SP -.->|promote| P
+    SP -.->|promote| OS
 
     classDef stage fill:#1f6feb,stroke:#0b3a8f,color:#fff,font-weight:bold;
     classDef aux fill:#eef2f7,stroke:#6b7280,color:#111;
-    classDef parallel fill:#f59e0b,stroke:#92400e,color:#111;
 ```
 
-**Context control (the dotted "clear context" arrows):** after each major stage (`brainstorm`, `research`, `plan`, `implement`), start a **new Claude Code session** before the next one. The `thoughts/` file produced by each stage is the handoff — that's why every stage writes to disk. Empirically, context above ~40% yields noticeably worse results (see "Problem 2" above), so clearing between stages is a load-bearing part of the workflow, not an optimization.
+**Context control (the dotted "clear context" arrows):** after each major stage (`brainstorm`, `research`, `plan`, `implement`), start a **new Claude Code session** before the next one. The `thoughts/` file of each stage is the handoff, so every stage writes to disk. Results get worse as the context fills up (see "Problem 2" above). Clearing between stages is a load-bearing part of the workflow, not an optimization. Use `/desplega:handoff` to get one prompt per topic for the new session.
 
 **Variants and helpers:**
-- `create-tdd-plan` is a drop-in variant of `create-plan` with strict Red-Green-Commit cycles — use it when you want TDD discipline baked into the phases.
-- `qa` runs **in parallel** with `plan` and `implement`: start it alongside to produce functional test evidence while planning/implementation is in flight; findings feed back into the plan.
-- `delegate-work` layers on top of `implement`/`v-implement` (and ad-hoc sub-agent spawning): same orchestration semantics, but each phase/step/task is routed to the cheapest executor — Claude tier or Codex variant — that clears the quality bar.
-- `script-builder` is invoked inside `implement` (or anywhere you want durable validation) to turn throwaway bash into re-runnable PASS/FAIL scripts.
-- `learning` is out-of-band — capture reusable knowledge whenever you notice a pattern worth keeping across runs.
-- `review` can be invoked at any stage to critique a document before moving on.
-- `question` is an optional one-shot shortcut before committing to full `research`.
-- `one-shot` collapses the whole plan → implement → review chain into a single session for small tasks (≤ ~3 phases, one subsystem), tracked in a lightweight `plans-yolo/` file; the moment scope grows it stops and hands off to `create-plan`.
-- `design-docs` sits outside the chain: living per-system contracts whose Glossary/Invariants `research` and `plan` read-and-abide, and whose Invariants the `code-reviewing` Spec axis treats as spec.
+- `one-shot` collapses the plan, implement, and review steps into one session for small tasks (about 3 phases or fewer, one subsystem). It tracks the work in a small `plans-yolo/` file. When the scope grows past that, it writes a one-line warning and continues. It hands off to `create-plan` only when you ask for a plan.
+- `spike` answers one question with the least work, in an isolated worktree. It writes a `spikes/` report with a verdict. Then it promotes the result to `create-plan` or `one-shot`, runs one more round, or drops it.
+- `implement-plan` runs each phase in a `phase-running` sub-agent and ends with one end-to-end evidence run.
+- `babysit-pr` takes the PR from `implement-plan` or `one-shot` and keeps it moving until it is clean on its head commit.
+- `delegate-work` layers on top of `implement-plan` and ad-hoc sub-agent spawning. The orchestration stays the same, but each phase or task goes to the cheapest executor (Claude tier or Codex variant) that clears the quality bar.
+- `learning` is out-of-band. Capture reusable knowledge when you notice a pattern worth keeping across runs.
+- `review` can run at any stage to critique a document before you move on.
 
 ## Inspiration
 

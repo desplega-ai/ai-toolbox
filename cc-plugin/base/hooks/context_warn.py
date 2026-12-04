@@ -2,11 +2,10 @@
 """UserPromptSubmit hook: nudge Claude about context-window pressure.
 
 Emits at most one additionalContext message per upward threshold crossing.
-Thresholds:
-  - 1M window: >200k warn, >350k severe, >500k yolo tier
-  - <=200k window: <40% silent, 40-60% warn, >60% severe
-If the per-session yolo flag is set, severe+ levels degrade to a silent
-single-line usage line (no active pause).
+Thresholds (same for every window size):
+  - >=50% note, >=75% note2: a silent note for the next boundary
+  - >=80% ask: one AskUserQuestion at the next boundary
+If the per-session yolo flag is set, every level gives a single usage line.
 """
 
 from __future__ import annotations
@@ -15,17 +14,16 @@ import json
 import sys
 
 from context_state import (
+    ask_msg,
     classify,
     level_rank,
     load_state,
+    note_msg,
     read_usage,
     save_state,
-    severe_msg,
     soft_warn_for_yolo_session,
     state_path,
-    warn_msg,
     window_size,
-    yolo_tier_msg,
 )
 
 
@@ -64,12 +62,10 @@ def main() -> None:
 
     if yolo:
         message = soft_warn_for_yolo_session(used, total)
-    elif level == "warn":
-        message = warn_msg(used, total)
-    elif level == "severe":
-        message = severe_msg(used, total, flag_path)
+    elif level in ("note", "note2"):
+        message = note_msg(used, total)
     else:
-        message = yolo_tier_msg(used, total, flag_path)
+        message = ask_msg(used, total, flag_path)
 
     print(
         json.dumps(

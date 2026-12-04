@@ -1,50 +1,31 @@
 #!/usr/bin/env bash
 #
-# codex-exec.sh — invoke `codex exec` (non-interactive) for delegated
-# implementation, review and judge work. This is the SINGLE SOURCE OF TRUTH
-# for the invocation flags. The delegate-work skill calls only this script; its
-# routing matrix decides WHICH gpt-6 variant (-m) and effort (-e) each task gets:
-#   gpt-6-luna  = trivial/mechanical   gpt-6.1-sol = default (medium) to hard (high/xhigh)
-#   gpt-6-astra = escalation only      effort: medium|high|xhigh|max (never ultra)
+# codex-exec.sh: run `codex exec` (non-interactive) for delegated work. This
+# script owns the invocation flags. The routing (which model and effort) lives
+# in ../SKILL.md.
 #
 # Usage:
 #   codex-exec.sh [-m <model>] [-e <effort>] -C <workdir> -o <last-message-file> [-l <log-file>] [-i <image>]... "PROMPT"
 #   printf '%s' "$PROMPT" | codex-exec.sh -C <workdir> -o <file>     # prompt via stdin (preferred)
-#   CODEX_SANDBOX=read-only codex-exec.sh -m gpt-6-astra -e xhigh -C <dir> \
+#   CODEX_SANDBOX=read-only codex-exec.sh -m gpt-6.2-astra -e high -C <dir> \
 #     -i <a.png> -i <b.png> -o <file> < prompt.md                    # judge or review, any dir
 #
-# Notes:
-#   * -C sets codex's working root (the git worktree, for parallel isolation).
-#   * -o writes codex's final message (its report) to a file you can read back.
-#   * Reads the prompt from stdin when no positional PROMPT is given.
-#   * -i attaches one image to the prompt. Repeat it for more images. A relative
-#     path resolves against the caller's cwd. The script stops when a file is
-#     missing or its path has a comma: codex drops a missing image without an
-#     error, and it splits -i values on commas (both seen on codex-cli 0.163.0).
-#   * In `exec` mode approvals are already "never", so nothing hangs waiting for
-#     a human. The sandbox mode below bounds what codex may WRITE.
+#   -C  codex's working root (the git worktree, for parallel isolation).
+#   -o  file for codex's final message (its report).
+#   -i  one image per flag. A relative path resolves against the caller's cwd.
+#       The script stops on a missing file or a comma in the path. Codex drops a
+#       missing image silently and splits -i values on commas (codex-cli 0.163.0).
 #
-# Sandbox default: `workspace-write` — codex may freely edit files inside its
-# working root (the worktree) and read elsewhere on disk (so it can read the
-# plan by absolute path), but cannot write outside the workspace. This keeps
-# parallel worktree runs from clobbering each other or the main tree.
+# Env overrides (the -m and -e flags win):
+#   CODEX_MODEL   default: gpt-6.2-sol
+#   CODEX_EFFORT  default: medium
+#   CODEX_SANDBOX default: workspace-write   read-only | workspace-write | danger-full-access
+#   CODEX_BYPASS  1 = --dangerously-bypass-approvals-and-sandbox (no sandbox, overrides
+#                 CODEX_SANDBOX). Use it only when a phase must write outside its worktree.
 #
-# Git repo check: codex exec refuses a -C dir that is not in a git repo and not
-# trusted in ~/.codex/config.toml. The check protects writes (git is the undo
-# for codex edits). A read-only run writes nothing, so it always gets
-# --skip-git-repo-check and runs in any dir (for example a /tmp dir of frames).
-# Write modes keep the check: outside git, codex edits have no diff and no
-# undo, and a non-git -C is usually a wrong path. A rule "skip only when -C is
-# not in a git work tree" would equal "always skip", because the flag changes
-# nothing inside a git repo.
-#
-# Env overrides (flags -m/-e take precedence):
-#   CODEX_MODEL   default: gpt-6.1-sol          gpt-6.1-sol | gpt-6-astra | gpt-6-luna
-#   CODEX_EFFORT  default: high                 reasoning effort (never "fast"/low)
-#   CODEX_SANDBOX default: workspace-write      read-only | workspace-write | danger-full-access
-#   CODEX_BYPASS  set to 1 to use --dangerously-bypass-approvals-and-sandbox
-#                 (fully unsandboxed — opt in only when a phase must write
-#                 outside its worktree; overrides CODEX_SANDBOX)
+# Git repo check: codex refuses a -C dir outside git unless the dir is trusted.
+# Git is the undo for codex edits, so write modes keep the check. A read-only run
+# writes nothing, so it gets --skip-git-repo-check and runs in any dir.
 set -euo pipefail
 
 WORKDIR="."
@@ -69,8 +50,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-MODEL="${MODEL_FLAG:-${CODEX_MODEL:-gpt-6.1-sol}}"
-EFFORT="${EFFORT_FLAG:-${CODEX_EFFORT:-high}}"
+MODEL="${MODEL_FLAG:-${CODEX_MODEL:-gpt-6.2-sol}}"
+EFFORT="${EFFORT_FLAG:-${CODEX_EFFORT:-medium}}"
 SANDBOX="${CODEX_SANDBOX:-workspace-write}"
 
 # Images go first. codex's -i takes many values, so it would also take a

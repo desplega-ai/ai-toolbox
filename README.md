@@ -22,7 +22,6 @@ Monorepo of AI and developer tools by [desplega.ai](https://desplega.ai). Each s
 | [shot](./shot) | No-auth URL screenshot service (Playwright + CDP) | TypeScript, Node, Docker |
 | [thoughts](./thoughts) | Research notes & plans (via /desplega:\*) | Markdown |
 | [willitfront.page](./willitfront.page) | HN analysis with natural language | - |
-| [wts](./wts) | Git worktree manager | TypeScript, Bun |
 
 ## Thoughts
 
@@ -53,19 +52,11 @@ claude plugin marketplace add desplega-ai/ai-toolbox
 | Plugin | Description |
 |--------|-------------|
 | `desplega` | Base agentic coding patterns (research, planning, implementation) |
-| `agent-swarm` | Multi-agent coordination |
-| `wts` | Git worktree manager |
-| `brain` | Personal knowledge management integration |
 | `file-review` | File review with inline comments |
-| `remarkable` | reMarkable tablet integration (get, put, ls) |
 
 ```bash
 /plugin install desplega@desplega-ai-toolbox
-/plugin install agent-swarm@desplega-ai-toolbox
-/plugin install wts@desplega-ai-toolbox
-/plugin install brain@desplega-ai-toolbox
 /plugin install file-review@desplega-ai-toolbox
-/plugin install remarkable@desplega-ai-toolbox
 ```
 
 ### Bash Install
@@ -74,14 +65,10 @@ You can also install from the terminal:
 ```bash
 # Scope can be 'user' (default), 'project' or 'local'
 claude plugin install desplega@desplega-ai-toolbox --scope user
-claude plugin install agent-swarm@desplega-ai-toolbox --scope user
-claude plugin install wts@desplega-ai-toolbox --scope user
-claude plugin install brain@desplega-ai-toolbox --scope user
 claude plugin install file-review@desplega-ai-toolbox --scope user
-claude plugin install remarkable@desplega-ai-toolbox --scope user
 ```
 
-Plugin structure: `cc-plugin/{base,swarm,wts,brain,file-review,remarkable}/` with hooks, skills, and agents.
+Plugin structure: `cc-plugin/{base,file-review}/` with hooks, skills, and agents.
 
 ## Key Tools
 
@@ -104,12 +91,6 @@ npm install -g @desplega.ai/cc-what
 cc-what                     # Summary of Claude Code usage
 cc-what stats --daily       # Daily activity stats
 cc-what costs --models      # Cost breakdown by model
-```
-
-**wts** (TypeScript/Bun):
-```bash
-npm install -g @desplega.ai/wts
-wts init && wts create feature --new-branch
 ```
 
 ## Development

@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """PreToolUse hook to validate writes to thoughts directories.
 
-This hook intercepts Write and Edit operations targeting thoughts directories
-and validates:
-1. Path structure: thoughts/{username|agentId|shared}/{research|plans|plans-yolo|brainstorms|qa|questions|learnings|reviews}/YYYY-MM-DD-topic.md
-   (design-docs/ is the exception: thoughts/{...}/design-docs/system-slug.md — living docs, no date prefix)
-2. File format: Must have YAML frontmatter (for Write operations)
-3. Exception: any file under an assets/ folder of a thoughts subdirectory
-   (e.g. thoughts/{...}/brainstorms/assets/wireframe.png) skips both checks.
+For Write and Edit operations on a path that contains /thoughts/:
+1. The path must match its subdirectory in KINDS, for example
+   thoughts/{username|agentId|shared}/research/YYYY-MM-DD-topic.md.
+2. Write content must start with YAML frontmatter.
+3. Files under an assets/ folder of a subdirectory skip both checks
+   (e.g. thoughts/{...}/brainstorms/assets/wireframe.png).
 
 Exit codes:
 - 0: Allow operation
@@ -18,108 +17,53 @@ import json
 import re
 import sys
 
+# Each thoughts subdirectory: (folder, label in the error text, file-name regex).
+# The order is the check order. The first folder found in the path decides.
+DATE = r'\d{4}-\d{2}-\d{2}-[\w-]+'
+KINDS = (
+    ("research", "research", DATE + r'\.md'),
+    # Plans: linear YYYY-MM-DD-topic.md, or legacy DAG YYYY-MM-DD-topic/{root|step-N}.md.
+    ("plans", "plan", DATE + r'(?:\.md|/(?:root|step-\d+)\.md)'),
+    ("brainstorms", "brainstorm", DATE + r'\.md'),
+    ("qa", "QA", DATE + r'\.md'),
+    ("questions", "questions", DATE + r'\.md'),
+    ("learnings", "learnings", DATE + r'\.md'),
+    ("plans-yolo", "yolo-plan", DATE + r'\.md'),
+    ("reviews", "review", DATE + r'\.md'),
+    ("spikes", "spike", DATE + r'\.md'),
+    ("handoffs", "handoff", DATE + r'\.md'),
+    # Design docs are living per-system docs: named by system slug, not dated.
+    ("design-docs", "design-doc", r'[\w-]+\.md'),
+)
+EXPECTED_NAME = {
+    "design-docs": "system-slug.md (no date prefix \u2014 design docs are living docs)",
+}
+
 # Screenshots, wireframes and recordings that support a doc live in an assets/
 # folder next to it. They have no date prefix and no frontmatter.
 ASSETS_PATTERN = re.compile(
-    r'thoughts/[^/]+/(?:research|plans|plans-yolo|brainstorms|qa|questions|learnings|reviews|design-docs)/assets/[^/]'
+    r'thoughts/[^/]+/(?:' + '|'.join(re.escape(k[0]) for k in KINDS) + r')/assets/[^/]'
 )
 
 
 def validate_path(file_path: str) -> tuple[bool, str]:
-    """Validate that the file path matches expected thoughts directory patterns.
-
-    Args:
-        file_path: The file path being written to
-
-    Returns:
-        Tuple of (is_valid, error_message)
-    """
-    # Pattern for valid thoughts paths
-    # Plans accept two shapes:
-    #   - linear (planning skill):   thoughts/{user|shared}/plans/YYYY-MM-DD-topic.md
-    #   - DAG (v-planning skill):    thoughts/{user|shared}/plans/YYYY-MM-DD-topic/{root|step-N}.md
-    research_pattern = r'thoughts/[^/]+/research/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
-    plans_pattern = r'thoughts/[^/]+/plans/\d{4}-\d{2}-\d{2}-[\w-]+(?:\.md|/(?:root|step-\d+)\.md)$'
-    plans_yolo_pattern = r'thoughts/[^/]+/plans-yolo/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
-    brainstorms_pattern = r'thoughts/[^/]+/brainstorms/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
-    qa_pattern = r'thoughts/[^/]+/qa/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
-    questions_pattern = r'thoughts/[^/]+/questions/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
-    learnings_pattern = r'thoughts/[^/]+/learnings/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
-    reviews_pattern = r'thoughts/[^/]+/reviews/\d{4}-\d{2}-\d{2}-[\w-]+\.md$'
-    # Design docs are living per-system docs — named by system slug, not dated
-    design_docs_pattern = r'thoughts/[^/]+/design-docs/[\w-]+\.md$'
-
-    if "/research/" in file_path:
-        if not re.search(research_pattern, file_path):
-            return False, (
-                "Invalid research path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/research/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/plans/" in file_path:
-        if not re.search(plans_pattern, file_path):
-            return False, (
-                "Invalid plan path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/plans/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/brainstorms/" in file_path:
-        if not re.search(brainstorms_pattern, file_path):
-            return False, (
-                "Invalid brainstorm path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/brainstorms/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/qa/" in file_path:
-        if not re.search(qa_pattern, file_path):
-            return False, (
-                "Invalid QA path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/qa/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/questions/" in file_path:
-        if not re.search(questions_pattern, file_path):
-            return False, (
-                "Invalid questions path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/questions/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/learnings/" in file_path:
-        if not re.search(learnings_pattern, file_path):
-            return False, (
-                "Invalid learnings path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/learnings/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/plans-yolo/" in file_path:
-        if not re.search(plans_yolo_pattern, file_path):
-            return False, (
-                "Invalid yolo-plan path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/plans-yolo/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/reviews/" in file_path:
-        if not re.search(reviews_pattern, file_path):
-            return False, (
-                "Invalid review path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/reviews/YYYY-MM-DD-topic-slug.md\n"
-                f"Got: {file_path}"
-            )
-    elif "/design-docs/" in file_path:
-        if not re.search(design_docs_pattern, file_path):
-            return False, (
-                "Invalid design-doc path format.\n"
-                "Expected: thoughts/{username|agentId|shared}/design-docs/system-slug.md (no date prefix — design docs are living docs)\n"
-                f"Got: {file_path}"
-            )
-    else:
+    """Return (is_valid, error_message) for a path under thoughts/."""
+    for folder, label, name in KINDS:
+        if f"/{folder}/" not in file_path:
+            continue
+        if re.search(rf'thoughts/[^/]+/{re.escape(folder)}/{name}$', file_path):
+            return True, ""
+        expected = EXPECTED_NAME.get(folder, "YYYY-MM-DD-topic-slug.md")
         return False, (
-            "Invalid thoughts subdirectory.\n"
-            "Thoughts files must be in 'research', 'plans', 'plans-yolo', 'brainstorms', 'qa', 'questions', 'learnings', 'reviews', or 'design-docs' subdirectory.\n"
+            f"Invalid {label} path format.\n"
+            f"Expected: thoughts/{{username|agentId|shared}}/{folder}/{expected}\n"
             f"Got: {file_path}"
         )
-
-    return True, ""
+    return False, (
+        "Invalid thoughts subdirectory.\n"
+        "Thoughts files must be in 'research', 'plans', 'plans-yolo', 'brainstorms', 'qa', 'questions', 'learnings', 'reviews', 'spikes', 'handoffs', or 'design-docs' subdirectory.\n"
+        f"Got: {file_path}"
+    )
 
 
 def validate_frontmatter(content: str) -> tuple[bool, str]:
