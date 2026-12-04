@@ -54,15 +54,7 @@ After establishing user preferences, use **AskUserQuestion** to gather implement
 
 First, check the current branch: `git branch --show-current`
 
-Then check if the `wts` plugin is available (look for `wts:wts` in available skills).
-
-**If wts plugin is installed**, use **AskUserQuestion** with these options:
-
-| Question | Options |
-|----------|---------|
-| "You're currently on branch `<current-branch>`. Where would you like to implement?" | 1. Continue on current branch, 2. Create a new branch, 3. Create a wts worktree |
-
-**If wts plugin is NOT installed**, use **AskUserQuestion** with:
+Then use **AskUserQuestion** with:
 
 | Question | Options |
 |----------|---------|
@@ -141,10 +133,9 @@ Each phase is executed via a background sub-agent running `desplega:phase-runnin
    - Pass the plan path and phase number as context
 3. **Wait for agent completion** — you'll be notified when it finishes
 4. **Review the agent's report** — check status (completed/blocked/failed), changed files, verification results
-5. **Check QA Doc status** — if the phase agent reports `QA Doc: <path>`, the linked QA doc has scenarios that need execution. Invoke `desplega:qa` against the QA doc path. (For `QA: n/a`, proceed normally.) Note: Automated QA items inside the phase's Success Criteria block are already handled by the phase agent — only the linked QA doc needs separate orchestration here.
-6. **Run the per-phase code review** (unless review mode is Off) — invoke `desplega:code-reviewing` on the phase's diff: Standards + Spec axes as parallel background sub-agents (routed per `desplega:delegate-work`), spec source = the phase body and Success Criteria. Critical findings block the phase from closing — fix and re-verify before the commit. If "Only at the end" was selected, run one review over the full diff before Completing Implementation instead.
-7. **Handle manual verification** with the user — present the manual verification items from the phase
-8. **Proceed to next phase** after user confirms
+5. **Run the per-phase code review** (unless review mode is Off) — invoke `desplega:code-reviewing` on the phase's diff: Standards + Spec axes as parallel background sub-agents (routed per `desplega:delegate-work`), spec source = the phase body and Success Criteria. Critical findings block the phase from closing — fix and re-verify before the commit. If "Only at the end" was selected, run one review over the full diff before Completing Implementation instead.
+6. **Handle manual verification** with the user — present the manual verification items from the phase
+7. **Proceed to next phase** after user confirms
 
 The implementing skill is an **orchestrator** — it coordinates phases, handles human checkpoints, and manages cross-phase decisions, but delegates actual implementation work to phase-runner sub-agents.
 
@@ -193,7 +184,7 @@ When all phases are complete and verified:
 1. Set the plan frontmatter `status` field to `completed`.
 2. Ensure automated verification checkboxes are updated.
 3. Leave manual verification checkboxes unchecked until the user confirms completion.
-4. Offer post-implementation auditing: "Would you like me to run `/verify-plan` for a post-implementation audit, then `/review` for a final quality check?"
+4. Before the final report, run the feature once end to end (CLI walkthrough, API call, or browser). Put the command output or the screenshot path in the report.
 5. If the work ships as a GitHub PR: once review comments land, address them with `desplega:tackle-gh-comments` (fetch threads, verify each claim, fix, reply, resolve, then push last). To keep the PR moving until it is approved, use `desplega:babysit-pr`.
 
 Remember: You're implementing a solution, not just checking boxes. Keep the end goal in mind.

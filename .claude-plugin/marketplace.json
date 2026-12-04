@@ -14,44 +14,9 @@
             "description": "Plugin for effective agentic development"
         },
         {
-            "name": "agent-swarm",
-            "source": "./cc-plugin/swarm",
-            "description": "Plugin for multi-agent coordination using agent-swarm MCP"
-        },
-        {
-            "name": "wts",
-            "source": "./cc-plugin/wts",
-            "description": "Plugin for Git worktree management using @desplega.ai/wts"
-        },
-        {
             "name": "file-review",
             "source": "./cc-plugin/file-review",
             "description": "Plugin for reviewing markdown files with inline comments using file-review GUI"
-        },
-        {
-            "name": "brain",
-            "source": "./cc-plugin/brain",
-            "description": "Plugin for the `brain` tool to manage and retrieve information from your personal local brain"
-        },
-        {
-            "name": "remarkable",
-            "source": "./cc-plugin/remarkable",
-            "description": "Plugin to interact with your reMarkable tablet"
-        },
-        {
-            "name": "teams",
-            "source": "./cc-plugin/teams",
-            "description": "Inter-session communication — session registry, messaging, and coordination between Claude Code sessions"
-        },
-        {
-            "name": "oapi",
-            "source": "./cc-plugin/oapi",
-            "description": "OpenAPI CLI expert for @desplega.ai/oapi — register specs, execute requests, manage auth"
-        },
-        {
-            "name": "radical-candor",
-            "source": "./cc-plugin/radical-candor",
-            "description": "Give Radically Candid feedback — kind, clear, specific, sincere — based on Kim Scott's framework"
         }
     ]
 }

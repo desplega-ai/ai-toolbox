@@ -66,12 +66,6 @@ Common commands to verify the implementation locally:
 
 **Implementation Note**: After this phase, pause for manual confirmation. If commit-per-phase was requested, create commit after verification passes.
 
-### QA Spec (optional):
-
-For phases warranting a *separate* QA report (cross-cutting, evidence-heavy, end-of-feature) — not just per-phase checks. The inline Automated QA bucket above already covers per-phase agent verification.
-
-**QA Doc**: `thoughts/<username|shared>/qa/YYYY-MM-DD-[feature].md` (generate via `desplega:qa`; scenarios live in the doc, not here).
-
 ---
 
 ## Phase 2: [Descriptive Name]

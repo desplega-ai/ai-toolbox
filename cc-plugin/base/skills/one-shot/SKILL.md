@@ -52,8 +52,6 @@ One paragraph: what exists when this is done.
 
 Check off todos as you complete them; append decisions the moment you make them. If the session dies, the file is the handoff.
 
-**Design docs:** if a design doc exists for the touched system (`thoughts/*/design-docs/<system-slug>.md`), read it and abide — don't violate its Invariants or Boundaries; flag conflicts to the user instead of coding around them (see `desplega:design-docs`).
-
 ## Step 3: Implement
 
 Work the todo list. Route any spawned sub-agents per `desplega:delegate-work`; hold code to the `desplega:engineering-standards` bar. Keep the plan file in sync as you go.
@@ -64,7 +62,7 @@ Run every command in the Verification section. All must pass. Fix and re-run —
 
 ## Step 5: Quick code review
 
-Run `desplega:code-reviewing` on the diff. Spec sources: the yolo plan **plus** any design doc for the touched system — pass both to the Spec agent; the doc's Invariants bind even when the yolo plan doesn't restate them. Fix Critical and Important findings, note Minor ones in the plan file.
+Run `desplega:code-reviewing` on the diff. The spec source is the yolo plan. Fix Critical and Important findings, note Minor ones in the plan file.
 
 ## Step 6: Commit
 

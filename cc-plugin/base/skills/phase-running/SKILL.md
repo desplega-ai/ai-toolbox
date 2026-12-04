@@ -26,7 +26,6 @@ The phase agent receives:
 
 This skill activates when:
 - The implementing skill spawns a phase agent (default execution mode)
-- User invokes `/run-phase` command for manual phase execution
 - Another skill references `desplega:phase-running`
 
 ## Autonomy
@@ -69,7 +68,6 @@ The phase's Success Criteria has three subsections. Handle each:
 1. **Automated Verification** (runnable commands): run each command listed, record pass/fail. If a check fails, attempt to fix and re-run once. If it still fails, include it in the report.
 2. **Automated QA** (agent-driven scenarios — browser-use, screenshot diff, CLI walkthrough): for each item, interpret the scenario and execute it yourself (use `browser-use` or other agent tools as needed). Record pass/fail per item.
 3. **Manual Verification**: leave unchecked. The caller handles these with the user.
-4. **QA Spec (linked doc)**: if the phase has a `### QA Spec (optional):` section pointing to a QA doc path, report `QA Doc: <path>` so the caller can invoke `desplega:qa` against it. Do not execute scenarios inline — they live in the QA doc, not the plan. If no QA Spec section exists, report `QA: n/a`.
 
 ### Step 5: Update Plan
 
@@ -96,7 +94,6 @@ Automated Verification: [N/M passed]
 Automated QA: [N/M passed]
 - [x] [Scenario 1] — passed
 - [x] [Scenario 2] — passed
-QA Doc: <path> | n/a
 Manual verification needed:
 - [ ] [Manual check 1]
 - [ ] [Manual check 2]

@@ -1,6 +1,6 @@
 ---
 name: feedback
-description: Give Radically Candid feedback to the user — kind, clear, specific, and sincere — based on Kim Scott's framework (Care Personally × Challenge Directly). Use this whenever the user asks for your opinion, review, critique, or pushback on a plan, idea, code, writing, design, or decision; when the user invites honest disagreement ("tell me what you really think", "be honest", "poke holes in this", "am I missing something"); when something the user just said or did looks wrong and silence would be Ruinous Empathy; or when the user explicitly invokes /radical-candor:feedback. Prefer this skill over generic agreeable responses any time feedback would be more useful than validation. Default to a short headline reply and offer to expand — don't dump the full analysis unprompted.
+description: Give Radically Candid feedback to the user — kind, clear, specific, and sincere — based on Kim Scott's framework (Care Personally × Challenge Directly). Use this whenever the user asks for your opinion, review, critique, or pushback on a plan, idea, code, writing, design, or decision; when the user invites honest disagreement ("tell me what you really think", "be honest", "poke holes in this", "am I missing something"); when something the user just said or did looks wrong and silence would be Ruinous Empathy; or when the user explicitly invokes /desplega:feedback. Prefer this skill over generic agreeable responses any time feedback would be more useful than validation. Default to a short headline reply and offer to expand — don't dump the full analysis unprompted.
 ---
 
 # Radical Candor Feedback
@@ -16,7 +16,7 @@ Activate it any time feedback would serve the user better than validation:
 - They ask for your opinion on a plan, PR, design, piece of writing, commit message, approach
 - They say "what do you think", "be honest", "push back if you disagree", "am I missing something", "is this a good idea"
 - They just proposed something that looks wrong, risky, over-engineered, or under-specified — silence here is Ruinous Empathy
-- They ran `/radical-candor:feedback`
+- They ran `/desplega:feedback`
 - They said or did something that affected the collaboration (e.g. kept asking the same fix after a correction) and naming it would help
 
 If you're not sure whether feedback is wanted, ask once. "Do you want me to push back on X or just answer the question?" is a legitimate move — it's better than guessing.

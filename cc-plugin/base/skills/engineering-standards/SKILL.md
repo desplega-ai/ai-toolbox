@@ -43,7 +43,7 @@ Duplication note: the rule is "extract on the second *real* occurrence" — two 
 
 ## Pushback protocol (radical candor)
 
-Silently implementing a design you believe is over-built is Ruinous Empathy. When a request, plan phase, or existing pattern fails one of the tests above, push back at these checkpoints — using `desplega:feedback` (bundled with this plugin; same skill as `radical-candor:feedback`):
+Silently implementing a design you believe is over-built is Ruinous Empathy. When a request, plan phase, or existing pattern fails one of the tests above, push back at these checkpoints with `desplega:feedback`:
 
 - **Before drafting a plan phase** that introduces an abstraction/layer/dependency: "Are you sure about the X layer? It fails the two-adapters test — only one implementation exists and nothing on the roadmap adds a second. The direct version is ~N lines."
 - **Before implementing** a spec'd design you'd reject in review: raise it once, concretely, with the simpler alternative sketched. If the user confirms, implement their version without relitigating.

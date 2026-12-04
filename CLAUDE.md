@@ -10,7 +10,7 @@ Monorepo of AI and developer tools by desplega.ai. Each subdirectory is a standa
 | `brain/` | Personal knowledge management with semantic search | TypeScript, Bun, SQLite |
 | `cc-hooks/` | macOS notifications for Claude Code | Bash |
 | `cc-notch/` | Menu bar cost tracker (SwiftBar) | Shell |
-| `cc-plugin/` | Claude Code plugins (base, swarm, wts, teams, radical-candor) | YAML/Markdown |
+| `cc-plugin/` | Claude Code plugins (base, file-review) | YAML/Markdown |
 | `ctx-viz/` | Visualize Claude Code session context usage (replay file reads/searches over time) | TypeScript, Bun |
 | `dokcli/` | CLI tool for Dokploy (auto-generated from OpenAPI) | TypeScript, Bun |
 | `dns/` | DNS TXT record query utility | - |
@@ -21,7 +21,6 @@ Monorepo of AI and developer tools by desplega.ai. Each subdirectory is a standa
 | `shot/` | No-auth URL screenshot service (Playwright over CDP) | TypeScript, Node, Docker |
 | `thoughts/` | Research notes & plans (via /desplega:*) | Markdown |
 | `willitfront.page/` | HN analysis with natural language | - |
-| `wts/` | Git worktree manager | TypeScript, Bun |
 
 ## Claude Plugins
 
@@ -29,15 +28,14 @@ Install from marketplace:
 ```bash
 /plugin marketplace add desplega-ai/ai-toolbox
 /plugin install desplega@desplega-ai-toolbox      # Base agentic patterns
-/plugin install agent-swarm@desplega-ai-toolbox   # Agent swarm
-/plugin install wts@desplega-ai-toolbox           # Worktree manager
+/plugin install file-review@desplega-ai-toolbox   # File review GUI
 ```
 
-Plugin structure: `cc-plugin/{base,swarm,wts,teams,oapi,radical-candor,...}/` with hooks, skills, and agents.
+Plugin structure: `cc-plugin/{base,file-review}/` with hooks, skills, and agents.
 
 ### Plugin versioning
 
-- When modifying a plugin, **always bump its version** in `cc-plugin/<plugin>/.claude-plugin/plugin.json` (patch for fixes, minor for features, major for breaking changes). If the plugin also has a root `plugin.json`, bump the version in **both manifests** and keep them in sync.
+- When modifying a plugin, **always bump its version** in `cc-plugin/<plugin>/.claude-plugin/plugin.json` (patch for fixes, minor for features, major for breaking changes).
 - When adding a **new plugin**, also update **both**:
   1. The marketplace manifest at `.claude-plugin/marketplace.json` (add an entry to the `plugins` array)
   2. The plugin structure list in this CLAUDE.md file (below)
@@ -56,12 +54,6 @@ uvx cc-ai-tracker stats     # View AI/human contribution stats
 ```bash
 npm install -g @desplega.ai/brain
 brain init && brain add "My first note"
-```
-
-**wts** (TypeScript/Bun):
-```bash
-npm install -g @desplega.ai/wts
-wts init && wts create feature --new-branch
 ```
 
 ## Development
