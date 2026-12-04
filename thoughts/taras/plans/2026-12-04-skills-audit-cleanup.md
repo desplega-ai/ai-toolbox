@@ -167,7 +167,7 @@ The repo has two plugins (`desplega`, `file-review`), no `wts/` tool, and 10 few
 - [x] `claude --plugin-dir cc-plugin/base -p "/desplega:create-plan --autonomy=autopilot add a --version flag to cc-notch (dry run: write no files, only print the phase outline)"` runs with no error about a missing skill, design doc, or QA spec.
 
 #### Manual Verification:
-- [ ] Taras confirms that outside users of the marketplace can lose the `agent-swarm`, `wts`, `brain`, `remarkable`, `teams`, `oapi`, and `radical-candor` plugins.
+- [x] Taras confirms that outside users of the marketplace can lose the `agent-swarm`, `wts`, `brain`, `remarkable`, `teams`, `oapi`, and `radical-candor` plugins.
 
 **Implementation Note**: After this phase, open PR 1, pause for manual confirmation, then commit `[phase 1] remove unused plugins, skills, and commands`.
 
