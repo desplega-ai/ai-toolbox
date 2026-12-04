@@ -2,7 +2,7 @@
 date: 2026-12-04
 author: Claude (with Taras)
 topic: "Skills audit follow-up: removals, context hook rework, spike/handoff skills, babysit-pr land"
-status: in-progress
+status: completed
 autonomy: critical
 commit: per-phase
 research: thoughts/taras/research/2026-12-04-skills-usage-audit.md
