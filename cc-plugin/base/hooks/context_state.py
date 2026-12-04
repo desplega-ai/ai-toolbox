@@ -1,4 +1,4 @@
-"""Shared helpers for the context-window warning + stop-confirm hooks."""
+"""Shared helpers for the context-window warning hook."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ STATE_DIR = (
     / "context-warn-state"
 )
 
-LEVELS = ("ok", "warn", "severe", "yolo")
+LEVELS = ("ok", "note", "note2", "ask")
 
 
 def _user_name() -> str:
@@ -137,8 +137,8 @@ def _env_signals_1m() -> bool:
 
 # Families that run with a 1M-token context window. Claude Code strips the
 # "[1m]" variant suffix from everything it writes to disk (transcript + session
-# store), and only SessionStart hooks receive a model field — so the
-# UserPromptSubmit/Stop hooks here cannot read the live variant. We therefore
+# store), and only SessionStart hooks receive a model field, so the
+# UserPromptSubmit hook here cannot read the live variant. We therefore
 # default these modern families to their 1M window; positive signals ([1m] in
 # the model string or env, observed usage) only ever upgrade, never downgrade.
 #
@@ -178,21 +178,15 @@ def window_size(model: str, peak_used: int = 0) -> int:
 
 
 def classify(used: int, total: int) -> str:
-    if total >= 900_000:
-        if used > 500_000:
-            return "yolo"
-        if used > 350_000:
-            return "severe"
-        if used > 200_000:
-            return "warn"
-        return "ok"
     if total <= 0:
         return "ok"
     pct = used / total
-    if pct > 0.60:
-        return "severe"
-    if pct >= 0.40:
-        return "warn"
+    if pct >= 0.80:
+        return "ask"
+    if pct >= 0.75:
+        return "note2"
+    if pct >= 0.50:
+        return "note"
     return "ok"
 
 
@@ -216,50 +210,42 @@ def render_usage(used: int, total: int) -> tuple[str, str, int]:
     return format_tokens(used), format_tokens(total), pct
 
 
-TAIL = "Recs: sub-agents · thoughts/ · avoid /compact · watch tokens+%."
+BOUNDARY = (
+    "A boundary is one of these events:\n"
+    "- You commit a phase.\n"
+    "- You open a PR.\n"
+    f"- {USER} starts an unrelated topic.\n"
+)
 
 
-def warn_msg(used: int, total: int) -> str:
+def note_msg(used: int, total: int) -> str:
     u, t, pct = render_usage(used, total)
     return (
-        f"Context heads-up: {u}/{t} ({pct}%). Start offloading — sub-agents for "
-        f"research, persist progress to thoughts/ files. Avoid /compact so those "
-        f"files keep value.\n{TAIL}"
+        f"Context: {u}/{t} ({pct}%). Do not tell {USER} about this in the middle "
+        f"of a step. Wait for the next boundary.\n{BOUNDARY}"
+        "At the boundary, count the unrelated topics in this session.\n"
+        "- If there are 2 or more topics, list each topic on one line. For each "
+        "topic, give one self-contained prompt for a new session.\n"
+        "- If there is 1 topic, add one line with the context usage to your "
+        "message. Then continue the work."
     )
 
 
-def severe_msg(used: int, total: int, flag_path: pathlib.Path) -> str:
+def ask_msg(used: int, total: int, flag_path: pathlib.Path) -> str:
     u, t, pct = render_usage(used, total)
     return (
-        f"Context tight: {u}/{t} ({pct}%). STOP next non-readonly action. Use "
-        f"AskUserQuestion: (continue) / (hand off — persist to thoughts/ then "
-        f"new session) / (yolo this session). If {USER} picks 'yolo', write "
-        f'{{"level":"severe","yolo":true}} to {flag_path}. Don\'t recommend '
-        f"/compact; accept if {USER} insists.\n{TAIL}"
-    )
-
-
-def yolo_tier_msg(used: int, total: int, flag_path: pathlib.Path) -> str:
-    u, t, pct = render_usage(used, total)
-    return (
-        f"{u}/{t} ({pct}%) — I see you like gambling. STOP. Use AskUserQuestion "
-        f"before anything else; handing off to a new session is strongly advised. "
-        f'If {USER} picks yolo, write {{"level":"yolo","yolo":true}} to {flag_path}.\n{TAIL}'
+        f"Context: {u}/{t} ({pct}%). Automatic compaction is near. Wait for the "
+        f"next boundary.\n{BOUNDARY}"
+        "At the boundary, use AskUserQuestion one time. Give these 3 options:\n"
+        "1. Move the work to a new session now (split the topics or write a "
+        "handoff).\n"
+        "2. Continue.\n"
+        "3. Continue and do not ask again.\n"
+        f'If {USER} selects option 3, write {{"level":"ask","yolo":true}} to {flag_path}.'
     )
 
 
 def soft_warn_for_yolo_session(used: int, total: int) -> str:
-    """Used when yolo flag is set — keep showing usage but no pause."""
+    """Used when the yolo flag is set: show usage, but do not pause."""
     u, t, pct = render_usage(used, total)
-    return f"Context: {u}/{t} ({pct}%). (yolo session — no pause.) {TAIL}"
-
-
-def stop_block_reason(level: str, used: int, total: int, flag_path: pathlib.Path) -> str:
-    u, t, pct = render_usage(used, total)
-    return (
-        f"Context is at {level} ({u}/{t}, {pct}%). Before ending, use "
-        f"AskUserQuestion to ask {USER}: (a) hand off to a new session "
-        f"(persist state to thoughts/ first), (b) continue, or (c) yolo this "
-        f'session (write {{"level":"{level}","yolo":true}} to {flag_path}). '
-        f"Don't recommend /compact."
-    )
+    return f"Context: {u}/{t} ({pct}%). This is a yolo session. Do not stop to ask."

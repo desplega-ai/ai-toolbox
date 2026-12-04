@@ -213,16 +213,16 @@ The repo has two plugins (`desplega`, `file-review`), no `wts/` tool, and 10 few
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] Tests pass: `python3 -m unittest discover -s cc-plugin/base/hooks -p 'test_*.py'`
-- [ ] Hooks compile: `python3 -m py_compile cc-plugin/base/hooks/*.py`
-- [ ] Stop hook is gone: `test ! -e cc-plugin/base/hooks/stop_confirm.py && ! grep -q '"Stop"' cc-plugin/base/.claude-plugin/plugin.json`
-- [ ] Old texts are gone: `! grep -rnE "gambling|Context tight|/compact|stop_block_reason" cc-plugin/base/hooks cc-plugin/base/README.md`
-- [ ] Version: `grep -q '"version": "3.1.0"' cc-plugin/base/.claude-plugin/plugin.json`
+- [x] Tests pass: `python3 -m unittest discover -s cc-plugin/base/hooks -p 'test_*.py'`
+- [x] Hooks compile: `python3 -m py_compile cc-plugin/base/hooks/*.py`
+- [x] Stop hook is gone: `test ! -e cc-plugin/base/hooks/stop_confirm.py && ! grep -q '"Stop"' cc-plugin/base/.claude-plugin/plugin.json`
+- [x] Old texts are gone: `! grep -rnE "gambling|Context tight|/compact|stop_block_reason" cc-plugin/base/hooks cc-plugin/base/README.md`
+- [x] Version: `grep -q '"version": "3.1.0"' cc-plugin/base/.claude-plugin/plugin.json`
 
 #### Automated QA:
-- [ ] Build a fake transcript with one assistant record at 520,000 input tokens and model `claude-fable-5-2`. Run `echo '{"session_id":"qa-ctx-1","transcript_path":"/tmp/ctxhook-qa.jsonl"}' | HOME=/tmp/ctxhook-home python3 cc-plugin/base/hooks/context_warn.py`. The output JSON holds the note text and no "AskUserQuestion".
-- [ ] Change the record to 810,000 tokens and run again. The output holds the ask text with three choices.
-- [ ] Run a third time with no change. The output is empty.
+- [x] Build a fake transcript with one assistant record at 520,000 input tokens and model `claude-fable-5-2`. Run `echo '{"session_id":"qa-ctx-1","transcript_path":"/tmp/ctxhook-qa.jsonl"}' | HOME=/tmp/ctxhook-home python3 cc-plugin/base/hooks/context_warn.py`. The output JSON holds the note text and no "AskUserQuestion".
+- [x] Change the record to 810,000 tokens and run again. The output holds the ask text with three choices.
+- [x] Run a third time with no change. The output is empty.
 
 #### Manual Verification:
 - [ ] Taras reads the two final message texts in the PR and approves the wording.
