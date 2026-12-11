@@ -113,8 +113,8 @@ Clean up each worktree when its slice is merged or abandoned: `git worktree remo
 - Run the phase verification commands yourself when the report is ambiguous.
 - After a change to a web service layer, probe the running dev server. Unit tests miss RSC import crashes.
 - When Codex, or any executor other than Fable 5.2 or the session model, touched a UI, run the UI check of `desplega:engineering-standards`. Fix spacing, copy, and empty states yourself.
-- Review once, on the final branch, with `desplega:code-reviewing`. Report its two axes (Standards and Spec) separately. Add a per-phase review only for a phase the plan marks high-risk.
-- For a large, security-sensitive or cross-cutting diff, add a `gpt-6.2-astra` `high` second opinion when Codex is available. Send the review prompt through the harness delegation tool. Without that tool, use `codex-exec.sh` or `codex exec review`. Then join the reviews: dedupe the findings, drop false positives, and rank the rest. The join and the final verdict stay in the main session.
+- Run `desplega:code-reviewing` on the review schedule the caller chose, and report its two axes (Standards and Spec) separately. Inside `desplega:implementing`, follow its Setup step 3: "After each phase" reviews every phase diff, "Only at the end" reviews the final branch once, "Off" runs no automatic review, and Autopilot reviews the final branch once plus each phase the plan marks high-risk. Outside `desplega:implementing`, review once on the final branch.
+- When a review runs on a large, security-sensitive or cross-cutting diff, add a `gpt-6.2-astra` `high` second opinion when Codex is available. Send the review prompt through the harness delegation tool. Without that tool, use `codex-exec.sh` or `codex exec review`. Then join the reviews: dedupe the findings, drop false positives, and rank the rest. The join and the final verdict stay in the main session.
 
 ## Failure and mismatch handling
 
