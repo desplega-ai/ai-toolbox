@@ -116,7 +116,7 @@ Invoke a skill as `/desplega:<skill> [arguments]`, for example `/desplega:spike 
 
 | Skill | Description |
 |-------|-------------|
-| `researching` | Comprehensive codebase research with parallel sub-agents |
+| `researching` | Codebase research: direct reads for a narrow question, parallel sub-agents for a broad one |
 | `planning` | Interactive plan creation with research and iteration |
 | `implementing` | Phase-by-phase plan execution with verification |
 | `delegate-work` | Executor routing policy: picks the model (Claude tier or Codex variant) for every delegated task, with worktree/exec mechanics via `codex-exec.sh` |
@@ -127,7 +127,7 @@ Invoke a skill as `/desplega:<skill> [arguments]`, for example `/desplega:spike 
 | `phase-running` | Atomic phase execution as background sub-agent |
 | `learning` | Compounding knowledge via tiered backends (local/qmd/agent-fs) |
 | `engineering-standards` | The senior-engineer simplicity bar: named tests (deletion, two-adapters, …), smell table, `runbooks/` convention, Pushback protocol |
-| `code-reviewing` | Two-axis diff review (Standards vs Spec) via fresh parallel sub-agents, reported separately |
+| `code-reviewing` | Two-axis diff review (Standards vs Spec), reported separately: inline for a small diff, fresh parallel sub-agents for a large or risky one |
 | `babysit-pr` | Round loop on a PR: open it if needed, fix CI, run the review sweep (`review-sweep.md`), rebase, re-trigger discovered reviewers, wait in the background, stop when clean on head. `--once` runs one round. `--merge` merges and cleans up |
 | `handoff` | One self-contained prompt per topic for a new session. Long state goes to `thoughts/<user>/handoffs/` |
 | `feedback` | Radically Candid feedback, based on Kim Scott's framework |
